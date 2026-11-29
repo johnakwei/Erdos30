@@ -13,6 +13,7 @@ Across September–November 2026, the Erdős Problem 30 research programme inves
 •  Pillar VI (Docs #19–#20): Lean 4 Formalization Blueprint & arXiv Pre-Submission Verification.  
 
 ## List of Documents  
+A_Data_Science_Analysis_of_Erdos_Problem_30_V6.pdf  
 limit_vector_smoothing.tex  
 Erdős Problem 30 — Conjecture 6.6 proved  
 Appendix D. Symmetric certificates reach  
