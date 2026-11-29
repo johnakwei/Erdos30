@@ -23,6 +23,7 @@ Across September–November 2026, the Erdős Problem 30 research programme inves
 
 ## List of Documents  
 A_Data_Science_Analysis_of_Erdos_Problem_30_V6.pdf  
+Akwei_g0_threshold.pdf  
 Appendix D. Symmetric certificates reach  
 bose_char2_anyd_verify.c  
 Erdős Problem 30 — Conjecture 6.6 proved  
