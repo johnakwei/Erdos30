@@ -35,6 +35,7 @@ OEIS_submissions.md
 PRESUBMISSION_CHECKS_27nov.md  
 prove_fejer_patched_mt.c  
 README_genuine_atoms_N5000.md  
+README_K2_certificates.md  
 README_low_theta_27nov.md  
 README_step27_four_point.md  
 THEOREM_A_PROOF_v01.md  
