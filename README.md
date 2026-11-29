@@ -12,6 +12,7 @@ Across September–November 2026, the Erdős Problem 30 research programme inves
 5) The threshold g₀(b) for g-Golomb rulers via padded LM rulers: https://zenodo.org/records/24369830
 6) Contributor: a(n) is the minimum diameter of a n-element set of integers: https://oeis.org/A392517
 7) Theorem 6.8 (Erdős Problem 30): DOI: 10.5281/zenodo.24587509 https://zenodo.org/records/24587509
+8) Subsets in which every positive difference d occurs at most d-1 times: https://oeis.org/A400045
 
 #### From several hundred working files, logs, and intermediate scripts in Erdos30\, this dossier identifies the twenty most significant documents, organized into six thematic pillars:  
 •  Pillar I (Docs #1–#4): Flagship Monographs, arXiv Limit Paper, Publication Review & Living Technical Log.  
