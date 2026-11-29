@@ -23,20 +23,21 @@ Across September–November 2026, the Erdős Problem 30 research programme inves
 
 ## List of Documents  
 A_Data_Science_Analysis_of_Erdos_Problem_30_V6.pdf  
-limit_vector_smoothing.tex  
-Erdős Problem 30 — Conjecture 6.6 proved  
 Appendix D. Symmetric certificates reach  
-THEOREM_A_PROOF_v01.md  
-README_low_theta_27nov.md  
+bose_char2_anyd_verify.c  
+Erdős Problem 30 — Conjecture 6.6 proved  
 Erdos30_Section6_10_AppendixE.tex  
+Erdos30_Three_Claims_Audit.md  
 Erdos30_TrackA_BulkDesign_Companion.tex  
+Fejér_searches_420_480_README.md  
+limit_vector_smoothing.tex  
+OEIS_submissions.md  
+prove_fejer_patched_mt.c  
+README_genuine_atoms_N5000.md  
+README_low_theta_27nov.md  
+README_step27_four_point.md  
+THEOREM_A_PROOF_v01.md  
 verify_theorem611_mpfr_onset.c  
 verify_theorem15_8_refereed.c  
-Erdos30_Three_Claims_Audit.md  
-prove_fejer_patched_mt.c  
-Fejér_searches_420_480_README.md  
-bose_char2_anyd_verify.c  
-README_step27_four_point.md  
-OEIS_submissions.md  
 WeakDuality.lean  
 PRESUBMISSION_CHECKS_27nov.md  
