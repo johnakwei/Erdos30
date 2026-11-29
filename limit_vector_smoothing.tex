@@ -1,0 +1,1503 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\numberwithin{equation}{section}
+\setlength{\emergencystretch}{2em}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{introthm}{Theorem}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{nremark}[theorem]{Remark}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Leb}{\mathrm{Leb}}
+\newcommand{\hh}{\widehat h}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\gsym}{\gamma^*_{\mathrm{sym}}}
+\newcommand{\Dp}{D_{+}}
+
+\title[The limit of vector-valued smoothing for Sidon sets]{The limit of vector-valued smoothing\\ for Sidon sets is $2\sqrt2/3$}
+\author{John Akwei}
+\address{ContextBase}
+\email{johnakwei1@gmail.com}
+\date{First version dated 26 September 2026, posted 1 October 2026 (author block added 5 October 2026). This version 27 November 2026.}
+\subjclass[2020]{11B13, 11B83 (primary); 90C22, 90C46, 45E10, 60K05 (secondary)}
+\keywords{Sidon set, $B_2$ set, Erd\H{o}s Problem 30, smoothing certificate, quadratic programming duality, renewal measure, Wiener--Hopf equation, semidefinite relaxation, moment hierarchy}
+
+\begin{document}
+
+\begin{abstract}
+Let $h(N)$ be the maximum size of a Sidon set in $\{1,\dots,N\}$. The best upper bounds of the form $h(N)\le N^{1/2}+\gamma N^{1/4}+O(1)$ come from the vector-valued smoothing framework of Hou and Zhao, in which a bound is certified by kernels and boundary weights satisfying finitely many linear inequalities. We determine the limit of this method. Every certificate, symmetric or two-sided, has $\gamma\ge 2\sqrt2/3=0.94280904\ldots$, and this is sharp in both settings: the linear kernel $2x$ attains it in the two-sided framework, and mixtures of centred uniform kernels approach it inside the original symmetric framework at rate $O(1/m^2)$. The lower bound comes from a single dual multiplier, twice the renewal measure of the uniform distribution, whose weight on the kernels' autocorrelation is constant on its first window; this reduces to the identity $\int_0^\infty(r(x)-2)^2\,dx=1/3$ for the renewal density $r$. It extends to signed vector-valued kernels. A symmetric certificate verified in exact rational arithmetic gives $h(N)\le N^{1/2}+0.9428095\,N^{1/4}+O(1)$, about $4.5\times10^{-7}$ above the limit. We also prove that the semidefinite relaxation that keeps the variance term the method discards, at the level of pair statistics, has value $N^{1/2}+(2\sqrt2/3)N^{1/4}+O(1)$, also with distinct-sum and Sherali--Adams constraints added.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+A set of integers is a \emph{Sidon set} if all of its pairwise sums $a+b$ with $a\le b$ are distinct, equivalently if its non-zero differences are distinct. Let $h(N)$ be the largest size of a Sidon set contained in $\{1,\dots,N\}$. Erd\H{o}s and Tur\'an \cite{ET} proved $h(N)\le N^{1/2}+O(N^{1/4})$, and Lindstr\"om \cite{Lin} obtained $h(N)\le N^{1/2}+N^{1/4}+1$. Erd\H{o}s Problem~30 \cite{Bloom,OB-survey} asks whether $h(N)=N^{1/2}+O_\varepsilon(N^\varepsilon)$ for every $\varepsilon>0$. In eighty-five years the exponent $1/4$ has not moved; the constant in front of it has.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}p{0.6\textwidth}ll@{}}
+\toprule
+upper bound $h(N)\le N^{1/2}+\gamma N^{1/4}+O(1)$ & $\gamma$ & year\\
+\midrule
+Erd\H{o}s--Tur\'an \cite{ET}; Lindstr\"om \cite{Lin} & $1$ & 1941, 1969\\
+Balogh--F\"uredi--Roy \cite{BFR} & $\approx 0.998$ & 2021\\
+O'Bryant \cite{OB22} & $0.99703$ & 2022\\
+Carter--Hunter--O'Bryant \cite{CHO} & $0.98183$ & 2023\\
+Hou--Zhao \cite{HZ}, vector-valued smoothing & $0.9435$ & 2026\\
+Carter--O'Bryant--Tao \cite{COT}, for sets of at least $483$ elements & $0.94304$ & 2026\\
+this paper, Theorem~\ref{thm:cert} & $0.9428095$ & 2026\\
+Williams \cite{MathIS23}, symmetric certificate, $m=4096$ & $0.94280907$ & 2026\\
+Chen \cite{Chen}, continuous kernel, additive term $1$, $N\ge 4.6\times10^{6}$ & $2\sqrt2/3$ & 2026\\
+limit of finite certificates (Theorem~\ref{thm:main}) & $2\sqrt2/3=0.9428090\ldots$ & ---\\
+\bottomrule
+\end{tabular}
+\caption{The second-order constant. Years are those of first public appearance. The bounds of \cite{HZ,COT,Chen} and of this paper are preprints.}
+\end{table}
+
+The most recent improvements are of a different character from their predecessors. Hou and Zhao \cite{HZ} recast the whole family of smoothing arguments as a finite optimization problem: a bound is certified by kernels, boundary weights and mixing weights satisfying an explicit system of linear inequalities, and the constant is $\gamma=\sqrt{ab}$ for two quadratic quantities $a$ and $b$ (Proposition~\ref{prop:HZ}). Improvements are then found by optimizing. This paper determines exactly how far that road goes. Write $\gsym$ for the infimum of $\gamma$ over the certificates of \cite{HZ}, whose kernels are symmetric, and $\gamma^*$ for the infimum over a two-sided extension that admits asymmetric kernels (Proposition~\ref{prop:twosided}), so that $\gamma^*\le\gsym$.
+
+\begin{introthm}\label{thm:main}
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=*]
+\item Every certificate, symmetric or two-sided, satisfies $\gamma\ge2\sqrt2/3$; thus $\gsym\ge\gamma^*\ge2\sqrt2/3=0.94280904\ldots$.
+\item For two-sided certificates the bound is sharp: $\gamma^*=2\sqrt2/3$.
+\item For the symmetric certificates of \cite{HZ} the bound is sharp as well: $\gsym=2\sqrt2/3$, approached at rate $O(1/m^2)$.
+\end{enumerate}
+\end{introthm}
+
+\begin{introthm}[computational]\label{thm:cert}
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=*]
+\item The symmetric certificate of Theorem~\ref{thm:symfamily} at resolution $m=1024$, with $512$ kernels and boundary depth $L=6$, satisfies its $6145$ covering inequalities and has $\gamma<0.942809493$, both verified in exact rational arithmetic. Consequently, by Proposition~\ref{prop:HZ},
+\[
+h(N)\le N^{1/2}+0.9428095\,N^{1/4}+O(1).
+\]
+\item The linear kernel $\rho(x)=2x$, discretized at resolution $m=512$ with boundary depth $L=8$ and exactly optimal boundary weights, gives a two-sided certificate whose $8194$ covering inequalities and whose constants $a$, $b$, $\gamma^2$ have been verified in exact rational arithmetic, with $\gamma<0.942809522$.
+\end{enumerate}
+\end{introthm}
+
+Arguments of this type can therefore never certify a constant below $2\sqrt2/3$, and in particular can never reach an error term of size $o(N^{1/4})$; the room left below the constant of Theorem~\ref{thm:cert} is about $4.5\times10^{-7}$.
+
+\begin{introthm}[the pair-level relaxation]\label{thm:pair}
+The level-one moment relaxation $\hh_2(N)$ of the Sidon condition (Definition~\ref{def:h2}), which keeps the variance term that smoothing discards, satisfies $\hh_2(N)=\sqrt N+\frac{2\sqrt2}{3}N^{1/4}+O(1)$. The same holds when the distinct-sum and Sherali--Adams constraints are added (Theorem~\ref{thm:h2}).
+\end{introthm}
+
+\subsection*{The idea of the proof}
+For fixed kernels the optimization over boundary weights is a convex quadratic program, and any nonnegative multiplier $\mu$ on its constraints gives a lower bound on $b$ by weak duality (Lemma~\ref{lem:dual}). The multiplier that proves Theorem~\ref{thm:main}(a) is
+\begin{equation}\label{eq:mu}
+\mu_w=2w\cdot\sum_{n\ge0}U_w^{*n},
+\end{equation}
+twice $w$ times the renewal measure of the uniform distribution $U_w$ on $[0,w]$: an atom of mass $2w$ at the origin, density $2e^{u/w}$ on $[0,w)$, and so on, settling to the flat value $4$. Its key property (Lemma~\ref{lem:weight}) is that the weight it places on the autocorrelation $R$ of the kernels is constant, equal to $8w/3$, at every lag shorter than $w$. The bound on $b$ therefore depends on the kernels only through $a=R(0)$:
+\begin{equation}\label{eq:main-ineq}
+b\ \ge\ \frac{4w}{3}-\frac{w^2}{2}\,a\qquad\text{for every }w>0,
+\end{equation}
+and $w=4/(3a)$ gives $b\ge8/(9a)$, that is $a\cdot b\ge 8/9$. The constancy of the weight reduces to one identity for the renewal density $r$ of the uniform distribution, $\int_0^\infty(r(x)-2)^2\dd x=1/3$, which we prove from the renewal equation (Lemma~\ref{lem:A}). Sharpness comes from the linear kernel $2x$: with boundary weights built from $\mu_1$ every covering constraint is active and the dual bound is attained (Theorem~\ref{thm:extremal}). Inside the symmetric framework the same autocorrelation is reproduced, up to $O(1/n^2)$, by a mixture of $n$ centred uniform kernels (Theorem~\ref{thm:symfamily}).
+
+\subsection*{How the result was found}
+The paper grew out of numerical experiments reported in Section~\ref{sec:numerics}. Resolution scans located the floor of the framework near $0.9428091$; the optimal dual multiplier read off the quadratic programs turned out to be \eqref{eq:mu} with $w=1$; feeding that multiplier back into the optimality conditions identified the linear kernel; and a scale-covariant family of multipliers fitted per certificate never certified less than $8/9$ on any kernel tried, which pointed to the identity behind \eqref{eq:main-ineq}.
+
+\subsection*{Related work}
+Chen \cite{Chen} showed, independently and at about the same time, that a single fixed even kernel in the continuous energy method cannot beat $2\sqrt2/3$, with the same extremal kernel, and proved $h(N)\le N^{1/2}+\frac{2\sqrt2}{3}N^{1/4}+1$ for $N\ge4{,}600{,}000$. His paper records the first version of the present manuscript, posted on 1 October 2026, as independent work. Theorem~\ref{thm:main} differs in scope: it covers mixtures of kernels and two-sided certificates in the finite framework of \cite{HZ}, and with Corollary~\ref{cor:signed} signed vector-valued kernels. Carter, O'Bryant and Tao \cite{COT} introduced window--table triples and proved the constant $0.94304$; Remark~\ref{rem:WT} explains why that method also stops at $2\sqrt2/3$, and the joint paper \cite{AW-WT} works this out in full. The pair-level statement of Theorem~\ref{thm:pair}, stated as a conjecture in the first version of this paper, was proved by the author on 14 October 2026 \cite{Akwei-V6}; Williams \cite{Williams-pair} independently gave an effective proof, and the joint note \cite{AW-note} combines the two with an explicit onset.
+
+\subsection*{Dependence on \texorpdfstring{\cite{HZ}}{Hou and Zhao}}
+The implication from a certificate to a bound on $h(N)$ is Theorem~2.1 of Hou and Zhao \cite{HZ} (Proposition~\ref{prop:HZ} below), and its two-sided extension is Proposition~\ref{prop:twosided}. We prove the latter in full in Appendix~\ref{app:C}, following their argument, so the statements about $h(N)$ in this paper rest on a proof given here, while \cite{HZ} remains the source of the framework. The bound of Theorem~\ref{thm:cert}(a) uses a symmetric certificate and needs only Theorem~2.1 of \cite{HZ}. The proof in Appendix~\ref{app:C} also makes the $O(1)$ term explicit. We compared it with the proof in \cite{HZ} step by step, and checked every step by direct computation on explicit Sidon sets. Theorems~\ref{thm:main} and~\ref{thm:pair} are statements about the optimization problem and the relaxation, and hold regardless.
+
+\subsection*{Changes from the first version}
+The first version (dated 26 September 2026, posted 1 October 2026) left open whether symmetric certificates reach $2\sqrt2/3$ and stated Theorem~\ref{thm:pair} as Conjecture~7.7. This version adds Theorem~\ref{thm:main}(c) with Appendix~\ref{app:D}, proves Conjecture~7.7 as Theorem~\ref{thm:h2} with Appendix~\ref{app:E}, makes the symmetric certificate of Theorem~\ref{thm:symfamily} the new Theorem~\ref{thm:cert}(a), keeping the linear-kernel certificate of the old Theorem~2 as Theorem~\ref{thm:cert}(b), makes the decay constants of Lemma~\ref{lem:renewal}(b) explicit, and adds Corollary~\ref{cor:signed} and Remark~\ref{rem:WT}. The numbering of the statements of the first version is unchanged.
+
+\subsection*{Outline}
+Section~\ref{sec:framework} sets up the framework, its two-sided extension and its continuum relaxation. Section~\ref{sec:dual} derives the dual bound. Section~\ref{sec:renewal} proves the renewal identities and the lower bound. Section~\ref{sec:sharp} proves sharpness, for two-sided and for symmetric certificates. Section~\ref{sec:numerics} reports the numerical picture. Section~\ref{sec:pair} studies the semidefinite relaxation that keeps the variance term the method discards, and shows that it has the same second-order constant. Section~\ref{sec:discussion} discusses consequences.
+
+\section{The certificate framework}\label{sec:framework}
+
+\subsection{Discrete certificates}
+Fix integers $m\ge1$ (bins per kernel), $L\ge1$ (boundary blocks) and $K\ge1$ (kernels). A \emph{certificate} at resolution $(m,L,K)$ consists of symmetric nonnegative kernels $p^{(k)}\in\R^m$ with $\sum_ip^{(k)}_i=1$, boundary weights $w^{(k)}\in\R^{Lm}$ extended by $w^{(k)}_j=1$ for $j\ge Lm$, and mixing weights $\lambda_k\ge0$ with $\sum_k\lambda_k=1$, subject to
+\begin{equation}\label{eq:cover}
+\sum_k\lambda_k\sum_{i=0}^{m-1}p^{(k)}_iw^{(k)}_{q+i}\ \ge\ 1\qquad(q=0,1,\dots,Lm).
+\end{equation}
+Its constants are
+\begin{equation}\label{eq:ab}
+a=m\sum_k\lambda_k\sum_i\bigl(p^{(k)}_i\bigr)^2,\qquad b=1+2\Bigl(\sum_k\lambda_k\sum_{j<Lm}\bigl(w^{(k)}_j\bigr)^2/m-L\Bigr).
+\end{equation}
+
+\begin{proposition}[Hou--Zhao {\cite[Theorem~2.1]{HZ}}; see also Appendix~\ref{app:C}]\label{prop:HZ}
+If a certificate satisfies \eqref{eq:cover} and $b>0$, then $h(N)\le N^{1/2}+\sqrt{ab}\,N^{1/4}+O(1)$.
+\end{proposition}
+
+\begin{definition}
+$\gsym:=\inf\sqrt{ab}$ over all certificates at all resolutions.
+\end{definition}
+
+\subsection{Two-sided certificates}
+A \emph{two-sided certificate} has kernels $p^{(k)}$ that are nonnegative with $\sum_ip^{(k)}_i=1$ but need not be symmetric, mixing weights as before, and for each $k$ two boundary vectors $u^{(k)},v^{(k)}\in\R^{Lm}$, extended by $1$, subject to
+\begin{equation}\label{eq:cover2}
+\begin{aligned}
+\sum_k\lambda_k\sum_ip^{(k)}_iu^{(k)}_{q+i}&\ge1 &&(q=0,\dots,Lm),\\
+\sum_k\lambda_k\sum_ip^{(k)}_{m-1-i}v^{(k)}_{q+i}&\ge1 &&(q=0,\dots,Lm),
+\end{aligned}
+\end{equation}
+with $a$ as in \eqref{eq:ab} and $b=1+\frac1m\sum_k\lambda_k\sum_{j<Lm}\bigl[(u^{(k)}_j)^2+(v^{(k)}_j)^2-2\bigr]$. A symmetric certificate with $u=v=w$ is a two-sided certificate with the same $a$ and $b$.
+
+\begin{proposition}\label{prop:twosided}
+If a two-sided certificate satisfies \eqref{eq:cover2} and $b>0$, then $h(N)\le N^{1/2}+\sqrt{ab}\,N^{1/4}+O(1)$.
+\end{proposition}
+
+\begin{proof}
+A complete proof is given in Appendix~\ref{app:C}. It follows the proof of \cite[Theorem~2.1]{HZ} step by step, and symmetry of the kernels is used there in one place only: the right-boundary case of the covering claim \cite[(6)]{HZ}, where the identity $K_s=K_{H-1-s}$ reduces that case to the left one. Using $v^{(r)}$ on the right boundary region, and computing that case with the reversed kernel, yields the second system in \eqref{eq:cover2} instead. The energy bound \cite[(5)]{HZ} needs only that the kernels are nonnegative, and the weight identity \cite[(10)]{HZ} becomes $N-1+bH$ with the two-sided $b$. The positivity argument of \cite[Section~3.2]{HZ}, which also uses symmetry, is not needed: $b>0$ holds by Theorem~\ref{thm:lower}.
+\end{proof}
+
+\begin{definition}
+$\gamma^*:=\inf\sqrt{ab}$ over all two-sided certificates at all resolutions. Thus $\gamma^*\le\gsym$.
+\end{definition}
+
+\subsection{The continuum relaxation}
+A \emph{continuum certificate} consists of probability densities $\rho_k$ on $[0,1]$ (not necessarily symmetric), mixing weights $\lambda_k$, and for each $k$ two measurable profiles $\omega_k,\omega'_k\colon[0,\infty)\to\R$ with $\omega_k-1$ and $\omega'_k-1$ in $L^1\cap L^2$, such that for every $u\ge0$
+\begin{equation}\label{eq:contcover}
+\sum_k\lambda_k\int_0^1\rho_k(x)\,\omega_k(u+x)\dd x\ge1,\qquad\sum_k\lambda_k\int_0^1\bar\rho_k(x)\,\omega'_k(u+x)\dd x\ge1,
+\end{equation}
+where $\bar\rho(x)=\rho(1-x)$. Its constants are $a=\sum_k\lambda_k\int_0^1\rho_k^2$ and $b=1+\sum_k\lambda_k\int_0^\infty\bigl(\omega_k^2+\omega_k'^2-2\bigr)$.
+
+\begin{lemma}\label{lem:discrete-cont}
+Every discrete certificate, symmetric or two-sided, is a continuum certificate with the same $a$ and $b$.
+\end{lemma}
+
+\begin{proof}
+Read kernels and boundary vectors as step functions on cells of width $1/m$. The constants coincide with \eqref{eq:ab}. At a shift $u=(q+s)/m$ with $0\le s<1$ the left-hand sides of \eqref{eq:contcover} are $(1-s)C_q+sC_{q+1}$, where $C_q$ is the left-hand side of the $q$-th discrete inequality (with $C_q=1$ for $q>Lm$), and so are at least $1$.
+\end{proof}
+
+Hence any lower bound for continuum certificates bounds every discrete certificate at every resolution, with no limiting argument.
+
+\section{A dual bound}\label{sec:dual}
+
+For a continuum certificate write $R=\sum_k\lambda_k\,\rho_k\star\tilde\rho_k$ for the mixed autocorrelation, $\tilde\rho(x)=\rho(-x)$. Then $R$ is even, nonnegative, supported in $[-1,1]$, $\int R=1$ and $R(0)=a$. Put
+\begin{equation}\label{eq:GT}
+G=\int|s|\,R(s)\dd s,\qquad T(v)=\int_v^\infty R(s)\dd s\quad(v\ge0).
+\end{equation}
+A \emph{multiplier} is a nonnegative measure on $[0,\infty)$ of the form $\mu=4\cdot\Leb+\nu$, with $\nu$ a finite signed measure.
+
+\begin{lemma}\label{lem:dual}
+For every continuum certificate and every multiplier $\mu=4\cdot\Leb+\nu$,
+\begin{equation}\label{eq:dual}
+b\ \ge\ G+\int T\dd\nu-\frac18\iint R(u-v)\,\nu(\mathrm du)\,\nu(\mathrm dv).
+\end{equation}
+Equality holds if both inequalities in \eqref{eq:contcover} are equalities at every $u$ in the support of $\mu$ and $\omega_k=\frac14(\mu\star\rho_k)$, $\omega'_k=\frac14(\mu\star\bar\rho_k)$ for every $k$, where $(\mu\star\rho)(t)=\int\rho(t-u)\,\mu(\mathrm du)$.
+\end{lemma}
+
+\begin{proof}
+Write $e_k=\omega_k-1$, so that the first end contributes $\sum_k\lambda_k\int(2e_k+e_k^2)$ to $b-1$, and its covering condition reads $\sum_k\lambda_k\int\rho_k(x)e_k(u+x)\dd x\ge0$. Integrate this condition against $\frac12\mu$, which is nonnegative, and subtract; by Fubini the result is
+\[
+\sum_k\lambda_k\int_0^\infty\Bigl[2e_k+e_k^2-\tfrac12e_k(t)\,(\mu\star\rho_k)(t)\Bigr]\dd t\ \ge\ -\sum_k\lambda_k\int_0^\infty\Bigl(\tfrac14(\mu\star\rho_k)(t)-1\Bigr)^2\dd t,
+\]
+the inequality being pointwise minimization in $e_k(t)$, attained at $e_k=\frac14(\mu\star\rho_k)-1$. Since $4\cdot\Leb\star\rho_k=4C_k$, with $C_k$ the distribution function of $\rho_k$, the integrand is $\bigl(\frac14(\nu\star\rho_k)-(1-C_k)\bigr)^2$. Expanding, $\int(\nu\star\rho_k)^2=\iint r_k(u-v)\,\nu(\mathrm du)\nu(\mathrm dv)$, with $r_k=\rho_k\star\tilde\rho_k$; $\int(\nu\star\rho_k)(1-C_k)=\int P(Y_k-X_k>u)\,\nu(\mathrm du)$, with $X_k,Y_k$ independent with density $\rho_k$; and $\int(1-C_k)^2$ is a constant. At the second end $\rho_k$ is replaced by $\bar\rho_k$. This changes neither $r_k$ nor $P(Y_k-X_k>u)$, since $X_k$ and $Y_k$ are exchangeable, and turns the constant into $\int C_k^2$. The two constants sum to $1-2\int C_k(1-C_k)=1-E|X_k-Y_k|$. Summing over ends and kernels gives \eqref{eq:dual}; the equality conditions are those of the two inequalities used.
+\end{proof}
+
+Two consequences are worth recording. First, the right-hand side of \eqref{eq:dual} depends on the kernels only through $R$. In the discrete boundary program, where strong duality holds, the same is true of the optimal $b$ itself (the end costs depend on the kernels' means, and these cancel between the two ends); reversing any kernel of a two-sided certificate changes $b$ by less than $10^{-13}$ in our computations. Asymmetric kernels therefore matter only through the autocorrelations they can produce. Second, the one-atom multiplier $\mu=4\cdot\Leb+\beta\delta_0$ with $\beta=2/a$ gives $b\ge G+1/(2a)$. Combined with the sharp inequality $\|\rho\|_2^2\cdot E|X-Y|\ge\pi^2/32$, whose extremals are cosine arches (a short proof: write both factors through the quantile function of $\rho$ and apply Cauchy--Schwarz), this yields $a\cdot b\ge(\pi^2+16)/32$, i.e.\ $\gamma\ge0.89912$. The rest of the paper replaces the atom by the full renewal measure \eqref{eq:mu}, which closes the gap.
+
+\section{The renewal multiplier and the lower bound}\label{sec:renewal}
+
+\subsection{The renewal density of the uniform distribution}
+Let $U$ be the uniform density on $[0,1)$ and $M=\sum_{n\ge0}U^{*n}$ its renewal measure, an atom of mass $1$ at the origin plus a density $r$. We use the following facts; (a) and (c) are standard \cite[Ch.~XI]{Feller}.
+
+\begin{lemma}\label{lem:renewal}
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=*]
+\item $r(x)=\one_{[0,1)}(x)+\int_{\max(0,x-1)}^xr(t)\dd t$. Hence $r(x)=e^x$ on $[0,1)$, $r(x)=e^x-xe^{x-1}$ on $[1,2)$, and $r(x)=\int_{x-1}^xr(t)\dd t$ for $x\ge1$.
+\item $g:=r-2$ decays exponentially: $|g(x)|\le C_0e^{-\kappa x}$ for all $x\ge0$, with $C_0=3$ and $\kappa=(\ln3)/2$. More precisely, with $M_k=\sup_{[k,k+1)}|g|$, one has $M_0=1$, $M_1=3-e$ and $M_k\le3^{-\lceil(k-1)/2\rceil}$ for $k\ge1$. In particular $g\in L^1\cap L^2$.
+\item $G_1(t):=\int_0^tg\ge-1$ for every $t\ge0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) is the renewal equation $r=U+U\star r$, solved on $[0,1)$ and $[1,2)$ by the method of steps.
+
+(b) For $x\ge1$, (a) gives $g(x)=\int_{x-1}^xg$. Hence $I(x)=\int_{x-1}^x(u-x+1)\,g(u)\dd u$ has $I'(x)=g(x)-\int_{x-1}^xg=0$ for $x>1$, and $I(1)=\int_0^1u(e^u-2)\dd u=0$, so $I\equiv0$ on $[1,\infty)$. Writing $\eta(v)=g(x-1+v)$ and subtracting $2I(x)$ from $\int_0^1\eta$,
+\[
+g(x)=\int_0^1(1-2v)\,\eta(v)\dd v\qquad(x\ge1).
+\]
+For $x\ge2$, $\eta$ is Lipschitz on $[0,1]$ with $\eta'(v)=g(x-1+v)-g(x-2+v)$ almost everywhere, and $1-2v$ is the derivative of $v(1-v)$, which vanishes at both ends. Integrating by parts, $g(x)=-\int_0^1v(1-v)\bigl[g(x-1+v)-g(x-2+v)\bigr]\dd v$, so, since $\int_0^1v(1-v)\dd v=\frac16$,
+\[
+|g(x)|\le\tfrac16\Bigl[\sup_{[x-1,x]}|g|+\sup_{[x-2,x-1]}|g|\Bigr]\qquad(x\ge2).
+\]
+For $x\in[k,k+1)$ with $k\ge2$ the two windows lie in $[k-1,k+1)$ and $[k-2,k)$, so $M_k\le\frac16\bigl[\max(M_{k-1},M_k)+\max(M_{k-2},M_{k-1})\bigr]$. If $M_k\ge M_{k-1}$ this gives $M_k\le\frac15\max(M_{k-2},M_{k-1})$, and otherwise $M_k\le\frac13\max(M_{k-2},M_{k-1})$. Either way, with $m_k=\max(M_k,M_{k-1})$, $M_k\le m_{k-1}/3$; then $M_{k+1}\le m_k/3\le m_{k-1}/3$, so $m_{k+1}\le m_{k-1}/3$ for $k\ge2$. On $[0,1)$, $g=e^x-2$ gives $M_0=1$. On $[1,2)$, $g=e^x-xe^{x-1}-2$ rises from $g(1)=e-3$ to about $0.051$ at $x=e-1$ and falls to $g(2^-)\approx-0.048$, so $M_1=3-e$. Hence $m_1=1$, $m_2\le\max(1/3,3-e)=1/3$, and by induction $M_k\le m_k\le3^{-\lceil(k-1)/2\rceil}$. Since $\lceil(k-1)/2\rceil\ge(x-2)/2$ on $[k,k+1)$, $|g(x)|\le3^{1-x/2}=3e^{-\kappa x}$, which also covers $[0,1)$.
+
+(c) $\int_0^tr$ is the renewal function $H(t)$, and Wald's identity gives $H(t)+1\ge t/E[U]=2t$.
+\end{proof}
+
+\begin{remark}
+The rate $\kappa=(\ln3)/2$ is far from sharp. The Laplace transform of $g$ is $s\hat q(s)/(s-1+e^{-s})$ with $q(x)=(2x-1)\one_{[0,1)}(x)$; the double zero of the denominator at $s=0$ is cancelled because $\hat q(0)=\int q=0$, and the non-zero roots of $s=1-e^{-s}$ all have real part at most $-2.0888$, so the true rate is about $2.09$ \cite{Stone1,Stone2}. An explicit decay at rate $\ln(4/3)$ is in Chen \cite[Lemmas~4.1--4.2]{Chen}, and the joint note \cite{AW-note} proves $|g(t)|\le5e^{-t}$. Only the existence of some explicit $C_0,\kappa$ matters below.
+\end{remark}
+
+\begin{lemma}\label{lem:A}
+Let $A(t)=\int_0^\infty g(x)\,g(x+t)\dd x$. Then $A(t)=e^t-2t-2/3$ for $0\le t\le1$. In particular $\int_0^\infty(r(x)-2)^2\dd x=1/3$.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:renewal}(a), $g=U\star g+q$ with $q$ as above, so in the sense of distributions on $(0,\infty)$, $g'=g-g(\cdot-1)\one_{x\ge1}+2\cdot\one_{(0,1)}-\delta_1$, where $\delta_1$ records the jump of $g$ by $-1$ at $x=1$. For $0<t<1$, differentiating $A$ under the integral, splitting at $x=1-t$ where $g(x+t)$ jumps, gives the functional equation
+\begin{equation}\label{eq:Afunc}
+A'(t)=A(t)-A(1-t)+2\int_0^{1-t}g-g(1-t)=A(t)-A(1-t)+e^{1-t}+4t-4.
+\end{equation}
+Put $D(t)=A(t)-A(1-t)$. Applying \eqref{eq:Afunc} at $t$ and at $1-t$ gives $D'(t)=e^t+e^{1-t}-4$ with $D(\frac12)=0$, so $D(t)=e^t-e^{1-t}-4t+2$. Then \eqref{eq:Afunc} reads $A'(t)=e^t-2$, whence $A(t)=e^t-2t+C$ on $[0,1]$. To fix $C$, note that for $t>1$ the same differentiation gives $A'(t)=A(t)-A(t-1)$, the delay equation satisfied by $r$. For solutions of this equation, $\Phi(t)=A(t)-\int_{t-1}^tA$ and $\Psi(t)=\int_{t-1}^t(s-t+1)A(s)\dd s$ satisfy $\Phi'=0$ and $\Psi'=\Phi$ on $(1,\infty)$. Since $g\in L^2$, $A(t)\to0$ as $t\to\infty$, so $\Phi\equiv0$ and then $\Psi\equiv0$. Now $\Psi(1)=\int_0^1sA(s)\dd s=1/3+C/2$, so $C=-2/3$, and $\int g^2=A(0)=1/3$.
+\end{proof}
+
+\begin{lemma}[the weight identity]\label{lem:weight}
+Let $\nu=2M-4\cdot\Leb=2\delta_0+2g$, and for $s>0$ put
+\begin{equation}\label{eq:weight}
+h(s)=2s+\nu([0,s])-\frac14\int\nu(\mathrm du)\,\nu(\mathrm d(u+s)).
+\end{equation}
+Then $h(s)=8/3$ for $0<s<1$, and $h(s)\ge8/3$ for $s\ge1$.
+\end{lemma}
+
+\begin{proof}
+Here $\nu([0,s])=2+2G_1(s)$, and for $s>0$ the last integral is $4g(s)+4A(s)$: an atom--density term plus a density--density term. Hence
+\begin{equation}\label{eq:weight2}
+h(s)=2s+2+2G_1(s)-g(s)-A(s).
+\end{equation}
+For $0<s<1$, Lemma~\ref{lem:renewal}(a) and Lemma~\ref{lem:A} give $g(s)=e^s-2$, $G_1(s)=e^s-1-2s$ and $A(s)=e^s-2s-2/3$. Substituting, every term cancels except $8/3$. For $s\ge1$, Lemma~\ref{lem:renewal}(a) gives $g(s)=G_1(s)-G_1(s-1)$, so $h(s)=2s+2+G_1(s)+G_1(s-1)-A(s)$. By Cauchy--Schwarz, $A(s)\le A(0)=1/3$. If $s\ge3/2$, Lemma~\ref{lem:renewal}(c) gives $h(s)\ge2s-1/3\ge8/3$. If $1\le s<3/2$, two more facts are needed. First, on $[1,3/2]$ we have $r'=e^{x-1}(e-x-1)>0$ and $r(1^+)=e-1$, so $g\ge e-3$ there and $G_1(s)\ge(3/2)(e-3)$. Second, $G_1$ is decreasing on $[0,\ln2]\supset[0,\frac12]$, so $G_1(s-1)\ge e^{1/2}-2$. Together these give $h(s)\ge4+(3/2)(e-3)+e^{1/2}-2-1/3=2.8928\ldots>8/3$.
+\end{proof}
+
+\begin{remark}
+Chen \cite[Lemma~8.3]{Chen} gives the exact form $h(s)=8/3+M([0,s-1])$ for $s>1$, where $M([0,t])=1+\int_0^tr$ is the renewal function including the atom; in particular $h(s)\ge11/3$ for $s>1$.
+\end{remark}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.66\textwidth]{fig1_weight.pdf}
+\caption{The weight \eqref{eq:weight} that the renewal multiplier $\mu_1$ places on the kernels' autocorrelation: exactly $8/3$ on the first window, larger beyond it. Kernels on $[0,1]$ only see lags $|s|\le1$, which the choice $w=4/(3a)$ keeps inside the first window whenever $a\le4/3$.}
+\end{figure}
+
+\subsection{The lower bound}
+For $w>0$ let $\mu_w=2w\cdot M_w$ as in \eqref{eq:mu}. Equivalently $\mu_w(\mathrm du)=2w\delta_0+2r(u/w)\dd u$, and $\nu_w=\mu_w-4\cdot\Leb$ is a finite signed measure by Lemma~\ref{lem:renewal}(b).
+
+\begin{theorem}\label{thm:lower}
+Every continuum certificate satisfies $b\ge4w/3-(w^2/2)\,a$ for every $w>0$. Consequently $a\cdot b\ge8/9$.
+\end{theorem}
+
+\begin{proof}
+Apply Lemma~\ref{lem:dual} with $\mu=\mu_w$. Since $R$ is even, $\int T\dd\nu=\int_0^\infty R(s)\,\nu([0,s])\dd s$ by Fubini, and $\iint R(u-v)\,\nu(\mathrm du)\nu(\mathrm dv)=(2w)^2R(0)+2\int_0^\infty R(s)\int\nu(\mathrm du)\nu(\mathrm d(u+s))\dd s$. The right-hand side of \eqref{eq:dual} is therefore
+\[
+\int_0^\infty R(s)\Bigl[2s+\nu_w([0,s])-\tfrac14\int\nu_w(\mathrm du)\nu_w(\mathrm d(u+s))\Bigr]\dd s-\frac{w^2}{2}R(0).
+\]
+By scaling, the bracket equals $w\,h(s/w)$, with $h$ as in \eqref{eq:weight}, and Lemma~\ref{lem:weight} gives $w\,h(s/w)\ge8w/3$ for every $s>0$. Since $R\ge0$ and $\int_0^\infty R=\frac12$, the bound is at least $(8w/3)\cdot\frac12-(w^2/2)\,a$. Taking $w=4/(3a)$ gives $b\ge8/(9a)$.
+\end{proof}
+
+\begin{corollary}[Theorem~\ref{thm:main}(a)]\label{cor:floor}
+Every certificate, discrete or continuum, symmetric or two-sided, with any number of kernels, satisfies $\gamma=\sqrt{ab}\ge2\sqrt2/3$.
+\end{corollary}
+
+This follows from Theorem~\ref{thm:lower} and Lemma~\ref{lem:discrete-cont}. The positivity hypothesis $b>0$ of Propositions~\ref{prop:HZ} and~\ref{prop:twosided} is automatic, since $b\ge8/(9a)>0$.
+
+Three features of the argument stand out. The multiplier depends on the certificate only through $a$, exactly as the atom $2/a$ of the one-atom bound did. Symmetry is never used, and mixtures are handled through $R$, with no reduction to single kernels. And when $a\le4/3$, the width $w=4/(3a)$ is at least $1$, so the kernels see only the first window, where the weight is constant and \eqref{eq:dual} with $\mu_w$ equals $4w/3-(w^2/2)a$ exactly, for every kernel: the renewal multiplier cannot distinguish kernels of equal energy.
+
+The proof uses the kernels only through $R\ge0$, $\int R=1$ and $R(0)=a$, never through the signs of the kernels themselves. This gives the following extension.
+
+\begin{corollary}[signed vector-valued certificates; A.~Williams]\label{cor:signed}
+Let $m,L\ge1$ and let $E$ be a finite-dimensional real inner-product space. Let $v_0,\dots,v_{m-1}\in E$ satisfy
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=*]
+\item reflection: $v_i=v_{m-1-i}$ for every $i$;
+\item normalization: $u:=\sum_iv_i$ has $\|u\|=1$;
+\item nonnegative aggregate correlation: $c_\ell:=\sum_{i=0}^{m-1-\ell}\langle v_i,v_{i+\ell}\rangle\ge0$ for $1\le\ell<m$;
+\end{enumerate}
+and let $W_0,\dots,W_{Lm-1}\in E$, extended by $W_j=u$ for $j\ge Lm$, satisfy
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=*,start=4]
+\item covering: $\sum_{i=0}^{m-1}\langle v_i,W_{q+i}\rangle\ge1$ for $q=0,1,\dots,Lm$.
+\end{enumerate}
+Put $a=m\sum_i\|v_i\|^2$ and $b=1+2\bigl(m^{-1}\sum_{j<Lm}\|W_j\|^2-L\bigr)$. Then $b\ge4w/3-(w^2/2)\,a$ for every $w>0$. Hence $b\ge8/(9a)>0$ and $\sqrt{ab}\ge2\sqrt2/3$.
+\end{corollary}
+
+No sign condition is imposed on the coordinates of $v_i$ or $W_j$, and none on rank or dimension. A symmetric certificate is the special case with coordinates $(\sqrt{\lambda_k}\,p^{(k)}_i)_k$ and $(\sqrt{\lambda_k}\,w^{(k)}_j)_k$, which have the same $a$ and $b$, so the corollary contains the symmetric case of Corollary~\ref{cor:floor}.
+
+\begin{proof}
+Read $v_i$ and $W_j$ as step functions $\varphi=m\,v_i$ and $\omega=W_j$ on cells of width $1/m$, with $\omega=u$ beyond $L$; then $\int_0^1\varphi=u$. At a shift $t=(q+s)/m$ the covering integral $\int_0^1\langle\varphi(x),\omega(t+x)\rangle\dd x$ is $(1-s)C_q+sC_{q+1}\ge1$, with $C_q=\|u\|^2=1$ for $q>Lm$. The autocorrelation $R(s)=\int\langle\varphi(x),\varphi(x+s)\rangle\dd x$ interpolates the values $m\,c_\ell$ linearly between the lags $\ell/m$, so it is even, supported in $[-1,1]$ and nonnegative by (iii), with $\int R=\|u\|^2=1$ and $R(0)=a$.
+
+The proof of Lemma~\ref{lem:dual} goes through with $e=\omega-u$, inner products in place of products, and $u-P(t)$ in place of $1-C_k$, where $P(t)=\int_0^t\varphi$. The covering condition reads $\int\langle\varphi(x),e(t+x)\rangle\dd x\ge0$, and the cost is $b-1=2\int_0^\infty\bigl(2\langle u,e\rangle+\|e\|^2\bigr)$: both ends carry the same $\omega$ and, by (i), the same kernel, since $\varphi(1-x)=\varphi(x)$. Pointwise minimization in the vector $e(t)$ gives the bound of Lemma~\ref{lem:dual} with $\|\frac14(\nu\star\varphi)-(u-P)\|^2$ in place of $(\frac14(\nu\star\rho_k)-(1-C_k))^2$. Its cross term is $\int\langle(\nu\star\varphi)(t),u-P(t)\rangle\dd t=\int T\dd\nu$, and its square term is $\frac1{16}\iint R(u-v)\,\nu(\mathrm du)\nu(\mathrm dv)$. By (i), $P(1-t)=u-P(t)$, so $\int_0^1\|u-P\|^2=\int_0^1\|P\|^2$, and the two end constants sum to $\int_0^1\bigl(\|P\|^2+\|u-P\|^2\bigr)=1-2\int_0^1\langle P,u-P\rangle=1-\int|s|R(s)\dd s=1-G$. Hence \eqref{eq:dual} holds. The proof of Theorem~\ref{thm:lower} uses only $R\ge0$, $\int_0^\infty R=\frac12$ and $R(0)=a$.
+\end{proof}
+
+The corollary concerns the optimization problem only. Proposition~\ref{prop:HZ} and the proof in Appendix~\ref{app:C} are for nonnegative kernels, and we do not claim that a signed vector-valued certificate bounds $h(N)$; the corollary shows that such certificates, if valid, could not go below $2\sqrt2/3$ either. The extension is due to Ariel Williams, from an independent audit of the proof of Theorem~\ref{thm:lower} dated 10 October 2026.
+
+\begin{nremark}[window--table triples]\label{rem:WT}
+Carter, O'Bryant and Tao \cite{COT} bound the diameter of a Sidon set, and hence $h(N)$, through window--table (WT) triples: a random window, a table and a mixed covering inequality, with leading diameter coefficient $2\sqrt{\alpha\beta}$, where $\beta$ bounds the window energy and $\alpha$ the excess energy of the table. After the window is rescaled to unit length, a WT-triple whose window atoms are nonnegative is a two-sided continuum certificate in the sense of Section~\ref{sec:framework}: the window atoms are the kernels, and the two ends of the table are the two boundary profiles, read by the kernel and by its reflection, with $\beta\ge a$ and $\alpha\ge b$. Theorem~\ref{thm:lower} therefore gives $\alpha\beta\ge8/9$, that is $2\sqrt{\alpha\beta}\ge4\sqrt2/3$, the sharp form of their Conjecture~5.3 for such triples, and their constant $0.94304$ lies above $2\sqrt2/3$. The dictionary in both directions, the case of signed windows, the converse embedding of the certificates of Section~\ref{sec:sharp} as deterministic and symmetric witnesses, and quantitative stability and width bounds near the floor are in the joint paper \cite{AW-WT}.
+\end{nremark}
+
+\section{Sharpness}\label{sec:sharp}
+
+\begin{theorem}\label{thm:extremal}
+Let $\rho(x)=2x$ on $[0,1]$. At the end whose covering condition involves the reflected kernel $\bar\rho(x)=2(1-x)$ take $\omega'\equiv1$. At the other end take $\omega=\frac14(\mu_1\star\rho)$, that is, $\omega(t)=e^t-1$ for $0\le t<1$ and $\omega(t)=\int_0^1x\,r(t-x)\dd x$ for $t\ge1$. This is a continuum certificate with $a=4/3$ and $b=2/3$; hence $a\cdot b=8/9$ and $\gamma=2\sqrt2/3$.
+\end{theorem}
+
+\begin{proof}
+The autocorrelation of $\rho$ is $R^*(s)=\frac23(1-|s|)^2(2+|s|)$. A direct computation on $0\le u\le1$, using $r(v)=e^v$ on $[0,1)$ and $r(v)=e^v-ve^{v-1}$ on $[1,2)$, gives $(\mu_1\star R^*)(u)=4$. The renewal identity $\mu_1=2\delta_0+U\star\mu_1$ then gives $(\mu_1\star R^*)(u)=\int_{u-1}^u(\mu_1\star R^*)$ for $u\ge1$, since $R^*$ vanishes there, so $\mu_1\star R^*\equiv4$ on $[0,\infty)$. As $\int\rho(x)\omega(u+x)\dd x=\frac14(\mu_1\star R^*)(u)$, the covering condition holds with equality everywhere at that end. At the other end, $\frac14(\mu_1\star\bar\rho)\equiv1$ by the same kind of computation (for $0\le t<1$ it is $(1-t)+\int_0^te^v(1-t+v)\dd v=1$), so $\omega'\equiv1$ is both feasible and of the form required in Lemma~\ref{lem:dual}, with equality in its covering condition. The equality conditions of Lemma~\ref{lem:dual} therefore hold, so $b$ equals the right-hand side of \eqref{eq:dual} with $\mu=\mu_1$. Since $a=\int_0^1(2x)^2=4/3$ and $R^*$ lives inside the first window of $\mu_1$, that value is exactly $4/3-\frac12\cdot\frac43=2/3$, as computed in the proof of Theorem~\ref{thm:lower}. Finally $\omega-1$ decays exponentially, by Lemma~\ref{lem:renewal}(b).
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.66\textwidth]{fig2_profiles.pdf}
+\caption{The boundary profiles of the extremal certificate of Theorem~\ref{thm:extremal}. The profile read by $\rho(x)=2x$ is $\frac14(\mu_1\star\rho)$; it jumps by $-1$ at one kernel width and settles to $1$ exponentially fast. The profile read by the reflected kernel is identically $1$.}
+\end{figure}
+
+\begin{proposition}[Theorem~\ref{thm:main}(b)]\label{prop:discrete}
+For every $m\ge2$ there is a two-sided certificate with one kernel at resolution $m$ and boundary depth $L=\max(2,\lceil(2/\kappa)\log m\rceil)$, with $a=4/3-1/(3m^2)$ and $a\cdot b\le8/9+C(\log m)/m^2$, where $C$ depends only on the constants $C_0,\kappa$ of Lemma~\ref{lem:renewal}(b). Hence $\gamma^*=2\sqrt2/3$.
+\end{proposition}
+
+The proof, in Appendix~\ref{app:B}, discretizes the certificate of Theorem~\ref{thm:extremal} by cell averages and repairs the covering deficits with a uniform increment $\eta$ on the boundary vector. The one point that needs care is the end of the boundary box. At the last shifts only a few kernel cells fall inside the box (at the very last shift only the first, of mass $1/m^2$), so the increment raises the covering sum there only in proportion to that in-box mass. The deficits at those shifts are proportional to the same mass, because every in-box cell there sits at depth at least $L-1$, where the profile is exponentially close to $1$; so an increment of size $O(m^{-2})$ suffices.
+
+With the exactly optimal boundary vectors instead of cell averages, the discrete values behave as cleanly as one could hope: with $L=8$, $b=2/3+1/(3m^2)$ to within $3\times10^{-8}$ for $m\le512$ (Table~\ref{tab:linear}), so $a\cdot b=8/9+2/(9m^2)-1/(9m^4)$ to that accuracy. The certificate at $m=512$ is the one of Theorem~\ref{thm:cert}(b).
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}rlll@{}}
+\toprule
+$m$ & $\gamma$ & $b-2/3$ & $1/(3m^2)$\\
+\midrule
+32 & 0.9429240903 & $3.2555\times10^{-4}$ & $3.2552\times10^{-4}$\\
+64 & 0.9428378328 & $8.1413\times10^{-5}$ & $8.1380\times10^{-5}$\\
+128 & 0.9428162572 & $2.0377\times10^{-5}$ & $2.0345\times10^{-5}$\\
+256 & 0.9428108625 & $5.1183\times10^{-6}$ & $5.0863\times10^{-6}$\\
+512 & 0.9428095137 & $1.3035\times10^{-6}$ & $1.2716\times10^{-6}$\\
+\bottomrule
+\end{tabular}
+\caption{The discretized linear kernel at $L=8$ with exactly optimal boundary vectors at both ends. The certificates at $m=256$ and $m=512$ were verified in exact rational arithmetic ($4098$ and $8194$ inequalities), giving $\gamma<0.942810871$ and $\gamma<0.942809522$.}\label{tab:linear}
+\end{table}
+
+The extremal kernel $2x$ is asymmetric, so it is not available in the original framework of \cite{HZ}. Its autocorrelation is, however, a mixture of the autocorrelations of centred uniform kernels: $R^*=\int_0^14t^3\,T_t\dd t$, where $T_t(s)=(t-|s|)_+/t^2$ is the autocorrelation of the uniform density on an interval of length $t$. A discrete form of this identity gives symmetric certificates that reach the same limit.
+
+\begin{theorem}[Theorem~\ref{thm:main}(c); Appendix~\ref{app:D}]\label{thm:symfamily}
+Let $n\ge1$ and $m=2n$. For $1\le l\le n$ let $p^{(l)}\in\R^m$ be uniform on the $2l$ central cells, $p^{(l)}_i=1/(2l)$ for $n-l\le i\le n+l-1$, and put $\lambda_l=4l^3/n^4$ for $1\le l<n$ and $\lambda_n=(2n-1)/n^2$. At depth $L=2\lceil3\log_3(n+1)\rceil+16$ there are boundary vectors that make these kernels and weights a symmetric certificate of the original framework, with
+\[
+a=\frac43-\frac1{3n^2},\qquad a\cdot b\le\frac89+\frac{482}{n^2}+\frac{629}{n^4}.
+\]
+Hence $\gsym=2\sqrt2/3$.
+\end{theorem}
+
+The mixture of the $n$ kernels has exactly the autocorrelation of the linear kernel discretized at mesh $1/n$ (Lemma~\ref{lem:D3}), and it differs from $R^*$ by at most $3/n^2$ at every lag. The covering defect that the renewal multiplier leaves then decays exponentially in the depth, so it can be repaired by an increment that decays too; this is what removes the factor $\log m$ of Proposition~\ref{prop:discrete}. Every certificate of this family has $b\ge8/(9a)>0$ by Theorem~\ref{thm:lower}, so Proposition~\ref{prop:HZ} applies to it directly, with no need for the two-sided extension. The constant $482$ is crude: with the exactly optimal boundary at $L=8$ the same kernels give $n^2(a\cdot b-8/9)\approx0.222$ (Appendix~\ref{app:D}). Theorem~\ref{thm:cert}(a) is this family at $n=512$ with $L=6$ and numerically optimal boundary weights, made exact as described in Appendix~\ref{app:A}.
+
+\begin{remark}
+Varlamov \cite{Varlamov} has posted an independent exact certificate in this family, at $m=1024$ and $L=12$ with his own integer boundary weights, with $\gamma=0.94280949\ldots$; it was replayed in exact arithmetic by Canli \cite{Canli}. Williams's MathIS deposits \cite{MathIS21,MathIS23} report exactly verified certificates in this framework; the strongest, in version~1.5.0 \cite{MathIS23}, is a symmetric certificate with $2048$ kernels at $m=4096$ and $L=30$, with $\gamma<0.942809069680$.
+\end{remark}
+
+\section{The numerical picture}\label{sec:numerics}
+
+The results above were found numerically, and the numerics remain a useful consistency check. All values below come from exact quadratic-program solves for fixed kernels, nested in an L-BFGS optimization over kernels and mixing weights. Where marked, certificates were verified in exact rational arithmetic.
+
+\subsection{Resolution scans}
+With the boundary depth fixed at $L=4$, optimized symmetric and two-sided certificates with two kernels give the values in Table~\ref{tab:scans}. Both scans converge in $1/m^2$ and extrapolate to $0.9428091$, about $4\times10^{-8}$ above $2\sqrt2/3$. The difference is the cost of the four-width box: the extremal certificate needs a boundary layer about six kernel widths deep, and at $L=4$ the linear kernel loses about $10^{-4}$ in $b$, which optimized mixtures recover almost entirely. A two-sided certificate at resolution $m$ does about as well as a symmetric one at $2m$.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}rlll@{}}
+\toprule
+$m$ & symmetric, $L=4$ & two-sided, $L=4$ & linear kernel, $L=8$\\
+\midrule
+32 & 0.94324229 & 0.9429206688 & 0.9429240903\\
+64 & 0.94292072 & 0.9428374024 & 0.9428378328\\
+128 & 0.94283748 & 0.9428162103 & 0.9428162572\\
+256 & 0.94281628 & 0.9428108643 & 0.9428108625\\
+512 & 0.9428108915 & --- & 0.9428095137\\
+\bottomrule
+\end{tabular}
+\caption{Optimized certificates (two kernels, $L=4$) against the linear kernel at $L=8$. The two-sided entries and the symmetric entry at $m=512$ are verified in exact arithmetic; the linear-kernel entries are exact quadratic-program values. Richardson extrapolation gives $0.9428091$ for both $L=4$ scans and $0.94280906$ for the linear kernel, against $2\sqrt2/3=0.94280904$.}\label{tab:scans}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.66\textwidth]{fig3_scans.pdf}
+\caption{The excess $\gamma-2\sqrt2/3$ of the certificates of Table~\ref{tab:scans}, against the resolution $m$ on logarithmic axes. The dotted line has slope $-2$.}
+\end{figure}
+
+\subsection{The optimal multiplier}
+The dual solution of the boundary program at the optimal certificates converges, at rate $1/m$, to twice the renewal measure of $U(0,1)$. At resolution $m$ the atom has mass $2-2/m$, and the mean deviation of the density on $[0,1)$ is $0.010$, $0.005$ and $0.003$ at $m=64$, $128$ and $256$. With every covering constraint active, the optimality conditions say that $\mu$ solves the Wiener--Hopf equation $(\mu\star R)(u)=4$ for $u\ge0$. Given $\mu=\mu_1$, that equation determines $R$ on $[0,1]$ as the autocorrelation of $2x$, which is how the extremal kernel was found.
+
+\subsection{A family of multipliers}
+Before Theorem~\ref{thm:lower} was known, we tested a three-parameter family $\mu=4\cdot\Leb+\beta\delta_0+\theta(2r(u/w)-4)$, with $(w,\beta,\theta)$ fitted per certificate under the constraint $\mu\ge0$. We searched for the kernel minimizing the certified value over single kernels and two-kernel mixtures, at $m=32$, $64$, $128$ and $256$. The worst certified $a\cdot b$ fell to $0.8890087$, $0.8889188$, $0.88889636$ and $0.88889075$, with drop ratios $4.006$ and $4.000$, and extrapolated to $0.888888880$. The minimizers were not the linear kernel but mildly U-shaped kernels, at which the family selected $\beta=2w$, $\theta=1$ and $a\cdot w=4/3$. Theorem~\ref{thm:lower} explains this. That choice reproduces exactly the multiplier of the proof, and the fitted family therefore never certifies less than $8/9$, with equality wherever that choice is also the best in the family.
+
+\subsection{The symmetric framework}
+Symmetric certificates cannot contain the extremal kernel, which is asymmetric, but Theorem~\ref{thm:symfamily} shows that they reach the same limit, through mixtures whose number of kernels grows with the resolution. In the first version of this paper this question was open, and the best symmetric certificate we had gave $\gamma<0.942810893$ (two kernels, $m=512$, $L=4$). With two kernels at $L=4$ the symmetric scan of Table~\ref{tab:scans} extrapolates to the same $0.9428091$ as the two-sided scan. Whether a bounded number of symmetric kernels suffices is open (Section~\ref{sec:discussion}). One kernel does not: the Fourier transform of $R^*$ has simple complex zeros, so $R^*$ is not the autocorrelation of a single symmetric kernel, and the joint paper \cite{AW-WT} proves an explicit gap, $a\cdot b>8/9+10^{-13}$ for any single fixed symmetric nonnegative kernel. Numerically the one-kernel optimum is about $0.9456$, and the width needed to come within $\varepsilon$ of the floor grows like $\log(1/\varepsilon)$ \cite{AW-WT}, the order attained by Proposition~\ref{prop:discrete}.
+
+\section{Keeping the variance term: the pair-level relaxation}\label{sec:pair}
+
+The smoothing framework discards two quantities, the variance term in Cilleruelo's identity \cite{Cilleruelo} and the slack in the bound $d(h)\le1$ (Section~\ref{sec:discussion}). A natural question is whether the method has an extension that keeps the variance term, and what the corresponding dual problem looks like. This section answers that question at the first natural level.
+
+Proposition~\ref{prop:identity} rewrites the proof of Lemma~\ref{lem:C1} as an identity in which both discarded quantities appear explicitly. The natural extension that keeps them is the level-one moment relaxation of the Sidon condition. It is a semidefinite program whose value $\hh_2(N)$ is at least $h(N)$ (Definition~\ref{def:h2}). Every certificate bounds $\hh_2(N)$ exactly as it bounds $h(N)$ (Proposition~\ref{prop:h2upper}). Explicit feasible points show that nothing more can be gained: $\hh_2(N)=\sqrt N+(2\sqrt2/3)N^{1/4}+O(1)$ (Theorem~\ref{thm:h2}).
+
+Keeping the variance term therefore gains at most $O(1)$, unless the argument uses more than the one- and two-point statistics of the set. Section~\ref{sec:beyond} collects evidence that three-point information does not help either. Four-point information, the native form of the Sidon condition, captures only a small and shrinking part of the relevant arithmetic obstruction.
+
+Throughout, as in Appendix~\ref{app:C}, $A\subset\{0,\dots,N-1\}$ is a Sidon set with $k$ elements, a two-sided certificate at resolution $(m,L,K)$ is fixed, and $H=mh$ with $N\ge2LH$. The objects $K_r$, $S_r$, $Q_r$, $C_r$, $J$ and $c(x)$ are those of the proof of Lemma~\ref{lem:C1}.
+
+\subsection{The identity behind \texorpdfstring{\eqref{eq:C1}}{(C.1)}}
+
+\begin{proposition}\label{prop:identity}
+Put
+\[
+\begin{gathered}
+c(A)=\sum_{x\in A}c(x),\qquad\Delta(A)=\sum_r\lambda_r\sum_{d\ne0,\ d\notin A-A}C_r(d),\\
+V(A)=\Bigl(\sum_r\lambda_r\|Q_r\|^2\Bigr)\Bigl(\sum_r\lambda_r\|S_r\|^2\Bigr)-c(A)^2.
+\end{gathered}
+\]
+Then $c(A)\ge k$, $V(A)\ge0$, $\Delta(A)\ge0$, and
+\begin{equation}\label{eq:identity}
+c(A)^2+V(A)+(N-1+bH)\,\Delta(A)=(N-1+bH)\Bigl(1+\frac{(k-1)a}{H}\Bigr).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+The inequality $c(A)\ge k$ is \eqref{eq:C4} summed over $A$. Exchanging sums gives $c(A)=\sum_r\lambda_r\langle Q_r,S_r\rangle$, so $V(A)\ge0$ is the Cauchy--Schwarz inequality of Lemma~\ref{lem:C1}. Since $A$ is Sidon, each nonzero difference occurs once in $A-A$. Hence $\|S_r\|^2=kC_r(0)+\sum_{d\in A-A,\,d\ne0}C_r(d)=kC_r(0)+1-C_r(0)-\Delta_r$, where $\Delta_r$ is the inner sum in $\Delta(A)$. Averaging gives $\sum_r\lambda_r\|S_r\|^2=1+(k-1)a/H-\Delta(A)$. Multiplying by \eqref{eq:C3} and inserting the definition of $V(A)$ gives \eqref{eq:identity}.
+\end{proof}
+
+The proof of Lemma~\ref{lem:C1} discards exactly three quantities: the covering slack $c(A)^2-k^2$, the Cauchy--Schwarz defect $V(A)$, and the difference slack $(N-1+bH)\Delta(A)$.
+
+\emph{Relation to Cilleruelo's identity.} Take the flat kernel with $u=v\equiv1$, a certificate with $a=b=1$ and $c\equiv1$. Then $c(A)=k$, $Q\equiv1$, and $H\cdot S(x)$ is the number of elements of $A$ in the window $\{x-H+1,\dots,x\}$. So $V(A)/(N+H-1)=\sum_{x\in J}\bigl(S(x)-k/(N+H-1)\bigr)^2$ is the variance of the window counts divided by $H^2$. Likewise $H^2\Delta(A)=\sum_{0<|d|<H,\ d\notin A-A}(H-|d|)$ is the slack in $d(h)\le1$. In this case \eqref{eq:identity} is, up to normalization, the identity of Cilleruelo \cite{Cilleruelo}. In general, $V(A)/\sum_r\lambda_r\|Q_r\|^2$ is the squared distance, in the weighted direct sum, of the smoothed set $(S_r)$ from the line spanned by the weights $(Q_r)$.
+
+\emph{The two discarded quantities are coupled.} For fixed $k$ and $c(A)$, identity \eqref{eq:identity} fixes $V(A)+(N-1+bH)\Delta(A)$. A set that uses fewer small differences has a larger variance, and conversely. A lower bound for either quantity alone is therefore equivalent to an upper bound on $k$. Keeping the variance term can help only through information the certificate does not already use.
+
+\emph{A normalization.} If the points of $A$ were independent with density $k/N$, the expected value of $V(A)/(N-1+bH)$ would be close to $ka/H$, the diagonal term of the energy. Put $\phi(A)=V(A)\,H/\bigl((N-1+bH)\,k\,a\bigr)$, so that $\phi\approx1$ corresponds to Poisson-like fluctuations. Suppose $k\ge\sqrt N+\gamma N^{1/4}$ and $H=tN^{3/4}$. Then \eqref{eq:identity}, with $c(A)\ge k$ and $\Delta(A)\ge0$, gives
+\begin{equation}\label{eq:phi}
+\phi(A)\le1+\frac{t(bt-2\gamma)}{a}+O(N^{-1/4}).
+\end{equation}
+At the certificate's own scale $t=\sqrt{a/b}$, the right-hand side is $2(1-\gamma/\sqrt{ab})+O(N^{-1/4})$. So every Sidon set more than halfway to the bound of a certificate has sub-Poissonian fluctuations, $\phi<1$, at scale $\sqrt{a/b}\,N^{3/4}$. This is the structural information carried by the variance term, in the spirit of Cilleruelo's use of it \cite{Cilleruelo}.
+
+We measured $\phi$ with a discretized linear-kernel certificate. The optimal Golomb rulers with $12$ to $20$ marks have $\phi$ between $0.23$ and $0.45$, and most of them use every difference below $H$. The full-period sets of Bose \cite{Bose} and Ruzsa \cite{Ruzsa} have $\phi$ between $1.1$ and $1.5$. A uniformly random subset of the same size and length gives $1.57$.
+
+\subsection{The pair-level relaxation}\label{sec:h2def}
+
+\begin{definition}\label{def:h2}
+For $N\ge2$ let $\hh_2(N)$ be the value of the semidefinite program
+\begin{equation}\label{eq:sdp}
+\text{maximize }\sum_xf(x)\ \text{ over }f\in\R^N\text{ and symmetric }\Gamma\in\R^{N\times N},
+\end{equation}
+subject to
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=*]
+\item $\begin{pmatrix}1&f^{\mathsf T}\\ f&\Gamma\end{pmatrix}\succeq0$;
+\item $\Gamma(x,x)=f(x)$;
+\item $0\le f\le1$ and $\Gamma\ge0$ entrywise;
+\item $\sum_x\Gamma(x,x+d)\le1$ for $1\le d\le N-1$,
+\end{enumerate}
+with indices in $\{0,\dots,N-1\}$.
+\end{definition}
+
+For a Sidon set $A$, the pair $f=\one_A$, $\Gamma=\one_A\one_A^{\mathsf T}$ is feasible with value $k$, so $h(N)\le\hh_2(N)$.
+
+Conditions (i)--(iii) are the level-one moment conditions of Lasserre \cite{Lasserre} and the pair conditions of Sherali and Adams \cite{SA} for $0/1$ variables. Condition (iv) is the Sidon condition in expectation: at most one pair with each difference. The matrix $\Gamma-ff^{\mathsf T}$ is the covariance of the set. Condition (i) keeps it positive semidefinite instead of discarding it, and (iv) keeps each difference budget separately. Both quantities of Proposition~\ref{prop:identity} thus become linear functionals of $(f,\Gamma)$, and the proof of Lemma~\ref{lem:C1} becomes a dual solution. In this sense $\hh_2(N)$ is the natural extension of the smoothing argument that keeps them, at the level of pair statistics.
+
+\begin{proposition}\label{prop:h2upper}
+For every two-sided certificate and every $H=mh$ with $N\ge2LH$,
+\begin{equation}\label{eq:h2upper}
+\hh_2(N)^2\le(N-1+bH)\Bigl(1+\frac{(\hh_2(N)-1)\,a}{H}\Bigr).
+\end{equation}
+Consequently \eqref{eq:C5} holds with $h(N)$ replaced by $\hh_2(N)$, and
+\begin{equation}\label{eq:limsup}
+\limsup_{N\to\infty}\frac{\hh_2(N)-\sqrt N}{N^{1/4}}\le\frac{2\sqrt2}3.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Let $(f,\Gamma)$ be feasible and put $\hat\kappa=\sum_xf(x)$.
+
+\emph{Covering.} Since $f\ge0$, summing \eqref{eq:C4} against $f$ gives $\hat\kappa\le\sum_xf(x)c(x)=\sum_r\lambda_r\langle Q_r,K_r\star f\rangle$, where $(K_r\star f)(z)=\sum_yK_r(z-y)f(y)$ is supported in $J$. By Cauchy--Schwarz in the weighted direct sum, $\hat\kappa^2\le\bigl(\sum_r\lambda_r\|Q_r\|^2\bigr)\bigl(\sum_r\lambda_r\|K_r\star f\|^2\bigr)$.
+
+\emph{Energy.} Write $\|K_r\star f\|^2=f^{\mathsf T}\mathcal C_rf$, where $\mathcal C_r(x,y)=C_r(x-y)$ is a Gram matrix and hence positive semidefinite. By (i), $\Gamma-ff^{\mathsf T}\succeq0$, so
+\[
+f^{\mathsf T}\mathcal C_rf\le\operatorname{tr}(\mathcal C_r\Gamma)=C_r(0)\hat\kappa+\sum_{d\ne0}C_r(d)\sum_x\Gamma(x,x+d)\le C_r(0)\hat\kappa+1-C_r(0).
+\]
+The equality uses (ii), and the last step uses $C_r\ge0$ and (iv); for $d<0$ use the symmetry of $\Gamma$. Averaging over $r$ and using \eqref{eq:C3} gives \eqref{eq:h2upper}.
+
+\emph{Consequences.} The proof of Corollary~\ref{cor:C2} uses only \eqref{eq:C1} and the bound $k\le\sqrt{2N}+1$. The analogue $\hat\kappa\le\sqrt{2N}+1$ follows from $\hat\kappa^2\le\one^{\mathsf T}\Gamma\one\le\hat\kappa+2(N-1)$, by (i), (ii) and (iv). The certificates of Appendix~\ref{app:B} have $a\cdot b\le8/9+C(\log m)/m^2$, which gives \eqref{eq:limsup}.
+\end{proof}
+
+Only (i), (ii), (iv) and $f\ge0$ were used, so the bound also holds without $\Gamma\ge0$ and $f\le1$. The same argument applies to any nonnegative kernel $K$ of total mass $1$ together with any weight function $Q$ on $J$ satisfying \eqref{eq:C4} at every $x\in\{0,\dots,N-1\}$; it gives $\hh_2(N)^2\le\|Q\|^2\bigl(1+(\hh_2(N)-1)\sum_tK(t)^2\bigr)$. Section~\ref{sec:moderate} uses this finite-$N$ form as a comparison bound, with the linear kernel and the exactly optimal $Q$.
+
+\subsection{The relaxation reaches \texorpdfstring{$2\sqrt2/3$}{2√2/3}}\label{sec:reach}
+
+The lower bound comes from explicit feasible points whose shape is read off from the equality conditions of Lemma~\ref{lem:dual}. A set that makes the Cauchy--Schwarz step of Lemma~\ref{lem:C1} tight must have smoothed density proportional to the weights. By Lemma~\ref{lem:dual}, near each end its density must then follow $\frac14\mu_1=\frac12\delta_0+\frac12r$. That is an atom, followed by a density that starts at half the bulk value, rises to $e/2$ at one kernel width and settles to the bulk value. The first ingredient is that this profile is invisible to short-range pair counts, which is another reading of Lemma~\ref{lem:weight}.
+
+\begin{lemma}\label{lem:flat}
+Let $\sigma=\frac12\delta_0+\frac12r\cdot\Leb$ on $[0,\infty)$, and let $\tau=\sigma-\Leb|_{[0,\infty)}$, a finite signed measure with $\tau([0,\infty))=1/3$. For $s>0$ put
+\begin{equation}\label{eq:B}
+\cB(s)=2\tau([0,\infty))-\tau([0,s])+\int\tau(\mathrm du)\,\tau(\mathrm d(u+s)).
+\end{equation}
+Then $\cB(s)=s/2+(8/3-h(s))/4$, with $h$ as in \eqref{eq:weight}. In particular $\cB(s)=s/2$ for $0<s<1$, and $\cB(s)\le s/2$ for $s\ge1$.
+\end{lemma}
+
+\begin{proof}
+We have $\tau=\frac12\delta_0+\frac12g\cdot\Leb$. The Laplace transform of $g$ is $s\hat q(s)/(s-1+e^{-s})$, and $\hat q(s)=-s/6+O(s^2)$, $s-1+e^{-s}=s^2/2+O(s^3)$; it therefore takes the value $-1/3$ at the origin, so $\int_0^\infty g=-1/3$ and $\tau([0,\infty))=\frac12-\frac16=\frac13$. Next, $\tau([0,s])=\frac12+\frac12G_1(s)$. For $s>0$ the density--atom term of the last integral vanishes, so $\int\tau(\mathrm du)\tau(\mathrm d(u+s))=\frac14(g(s)+A(s))$. Hence
+\[
+\cB(s)=\tfrac16-\tfrac12G_1(s)+\tfrac14\bigl(g(s)+A(s)\bigr),
+\]
+and substituting \eqref{eq:weight2} gives $\cB(s)=s/2+2/3-h(s)/4$. Lemma~\ref{lem:weight} finishes the proof.
+\end{proof}
+
+\emph{What the lemma says.} Take a density on $[0,\cL]$ that equals $\sigma$ at both ends, with lengths in units of the kernel width. Its autocorrelation at a lag $s\in(0,1)$ is $\cL-s$ from the bulk plus $2\cB(s)$ from the two ends, up to terms exponentially small in $\cL$ (Lemma~\ref{lem:renewal}(b)). By Lemma~\ref{lem:flat} this is exactly $\cL$: the two ends supply exactly the pairs that the finite length removes. On a grid of step $1/2000$ the numerical autocorrelation is flat to $3\times10^{-4}$ on $(0,1)$ and strictly below $\cL$ beyond.
+
+So Lemma~\ref{lem:weight} says that the boundary layer of the extremal certificate is invisible to short-range pair counts. This is a reading of the lemma, not a new proof.
+
+\begin{lemma}\label{lem:hole}
+Let $0<\delta<1$ and let $\ell$ be an integer with $1\le\ell\le1/\delta$. Let $\Phi_\ell$ be the $N\times N$ Toeplitz matrix with entries $(1-|x-y|/\ell)_+$. Let $f\in[0,1]^N$ and $\tilde\psi\in\R^N$ satisfy $|\tilde\psi(x)|\le f(x)$ and $(1-\delta)\tilde\psi(x)^2\le\delta\bigl(f(x)-f(x)^2\bigr)$ for every $x$. Put
+\begin{equation}\label{eq:Gamma}
+\Gamma=ff^{\mathsf T}+D(I-\delta\Phi_\ell)D+\operatorname{diag}(\epsilon),\qquad D=\operatorname{diag}(\tilde\psi/\sqrt\delta),\qquad\epsilon(x)=f(x)-f(x)^2-(1-\delta)\tilde\psi(x)^2/\delta.
+\end{equation}
+Then $(f,\Gamma)$ satisfies (i)--(iii). Moreover, for $d\ge1$,
+\begin{equation}\label{eq:diffsum}
+\sum_x\Gamma(x,x+d)=\sum_xf(x)f(x+d)-\Bigl(1-\frac d\ell\Bigr)_+\sum_x\tilde\psi(x)\tilde\psi(x+d).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+$\Phi_\ell$ is a finite section of the Toeplitz operator whose symbol is the Fej\'er kernel $\frac1\ell\bigl|\sum_{j<\ell}e^{ij\theta}\bigr|^2$, which takes values in $[0,\ell]$. Hence $0\preceq\Phi_\ell\preceq\ell I\preceq\delta^{-1}I$, so $I-\delta\Phi_\ell\succeq0$. It follows that $\Gamma-ff^{\mathsf T}\succeq0$, since $\epsilon\ge0$ by hypothesis, and this gives (i) by the Schur complement. The diagonal of $D(I-\delta\Phi_\ell)D$ is $(1-\delta)\tilde\psi^2/\delta$, which gives (ii). Off the diagonal, $\Gamma(x,y)=f(x)f(y)-\tilde\psi(x)\tilde\psi(y)\Phi_\ell(x,y)\ge f(x)f(y)-|\tilde\psi(x)\tilde\psi(y)|\ge0$, which gives (iii). Summing along diagonals gives \eqref{eq:diffsum}.
+\end{proof}
+
+The term $D(I-\delta\Phi_\ell)D$ is a covariance with a triangular hole: each bulk point gives up about one partner at lags below $\ell$. Taking $\ell=\lfloor1/\delta\rfloor$, as large as the Fej\'er bound allows, makes this hole integrate to one partner per point, so the bulk is \emph{hyperuniform} in the sense of Torquato and Stillinger \cite{TS}.
+
+\emph{The construction.} Fix a bulk density $\delta$, a scale $H=t\,N^{3/4}$, an atom fraction $\beta\in(0,1]$, and $\ell=\lfloor1/\delta\rfloor$. Let $\sigma_c(u)=\frac12r(u)$ for $u\ge0$ and $\sigma_c(u)=0$ for $u<0$. We use a numerical solution of the renewal equation and set $\sigma_c(u)=1$ for $u\ge13.9$; feasibility does not depend on the accuracy of this approximation, since (iv) is checked for the profile actually used. Put
+\begin{equation}\label{eq:construction}
+\begin{gathered}
+\psi(x)=\delta\Bigl[\sigma_c\Bigl(\frac{x+\frac12-\ell/2}{H}\Bigr)+\sigma_c\Bigl(\frac{N-\frac12-x-\ell/2}{H}\Bigr)-1\Bigr],\\
+\alpha(x)=\frac{\beta\delta H}{2\ell}\ \text{ for }x<\ell\text{ or }x\ge N-\ell,\qquad\alpha(x)=0\text{ otherwise},\\
+f=\psi+\alpha,\qquad\tilde\psi=\min\Bigl(\psi,\sqrt{\delta(f-f^2)/(1-\delta)}\Bigr),
+\end{gathered}
+\end{equation}
+and let $\Gamma$ be given by \eqref{eq:Gamma}.
+
+Here $\psi$ is the continuous part $\frac12r$ of $\frac14\mu_1$ at each end, started at the centre of the atom, and $\alpha$ is its atom $\frac12\delta_0$, spread uniformly over the first and last $\ell$ sites. Whenever $\psi\ge0$, as it is in all our computations, the hypotheses of Lemma~\ref{lem:hole} hold by construction. The atoms are independent of each other and of the bulk; only the bulk carries the hole.
+
+\emph{Why the scale is $\sqrt2\,N^{3/4}$.} Each atom has about $(\frac12\delta H)^2$ ordered pairs at lags below $\ell$, with the same triangular profile $(1-d/\ell)_+$ as the hole. By \eqref{eq:diffsum} and Lemma~\ref{lem:flat}, condition (iv) at a lag $d<\ell$ reads, to leading order,
+\[
+\delta^2N+(1-d/\ell)\bigl[2(\tfrac12\delta H)^2/\ell-\delta^2N\bigr]\le1.
+\]
+The atoms fill the vacated lags exactly when $2(\frac12\delta H)^2=\ell\approx\sqrt N$, that is, when $H=\sqrt2\,N^{3/4}$. This is the certificate's optimal scale $\sqrt{a/b}\,N^{3/4}$ for $a=4/3$ and $b=2/3$, and the balance holds at no other scale.
+
+\emph{The count.} At that scale $\delta^2N\to1$. Each end carries an excess of $b/2=1/3$ in units of $\delta H$: the atom contributes $\frac12$ and the continuous part $\frac12\int_0^\infty g=-\frac16$. So $\sum_xf(x)=\delta N+\frac23\delta H+O(1)=\sqrt N+\frac{2\sqrt2}3N^{1/4}+O(1)$.
+
+\emph{The computation.} For given $N$, $t$ and $\beta$, we took the largest $\delta$ satisfying (iv) at every $d$, found by bisection. The difference sums \eqref{eq:diffsum} were evaluated for all $d$ by fast Fourier transform, and $t$ and $\beta$ were optimized. Table~\ref{tab:feasible} gives the results.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}rllllll@{}}
+\toprule
+$N$ & $t$ & $\beta$ & $\delta\sqrt N$ & $\sum_xf(x)$ & $\dfrac{\sum f-\sqrt N}{N^{1/4}}$ & $\sqrt N+\frac{2\sqrt2}3N^{1/4}-\sum f$\\
+\midrule
+$10^4$ & 1.344 & 0.9936 & 1.00514 & 108.441 & 0.844 & 0.99\\
+$10^5$ & 1.414 & 0.9698 & 1.00221 & 331.969 & 0.885 & 1.02\\
+$10^6$ & 1.414 & 0.9837 & 1.00069 & 1028.794 & 0.911 & 1.02\\
+$10^7$ & 1.414 & 0.9912 & 1.00021 & 3214.284 & 0.925 & 1.01\\
+\bottomrule
+\end{tabular}
+\caption{Explicit feasible points of \eqref{eq:sdp}. The shortfall from $\sqrt N+(2\sqrt2/3)N^{1/4}$ in the last column is constant to within $0.04$ over three decades. At $N=10^7$, $\beta$ was extrapolated from the smaller cases rather than optimized.}\label{tab:feasible}
+\end{table}
+
+\begin{theorem}[computational]\label{thm:feasible}
+For $N\in\{10^4,10^5,10^6,10^7\}$, the points \eqref{eq:Gamma}, \eqref{eq:construction} with the parameters of Table~\ref{tab:feasible} are feasible for \eqref{eq:sdp}, and
+\begin{equation}\label{eq:feasible}
+\hh_2(N)\ge\sqrt N+\frac{2\sqrt2}3N^{1/4}-1.03.
+\end{equation}
+\end{theorem}
+
+Conditions (i)--(iii) hold by Lemma~\ref{lem:hole}, whose hypotheses were checked on the computed vectors. In all four cases $\psi\ge0$ and $f\le0.073$. The function $\epsilon$ vanishes identically in the bulk, and its computed values are at least $-4\times10^{-18}$, which is rounding. Condition (iv) was evaluated in double precision for every $d$. The largest difference sum at the four sizes is at most $1-1.3\times10^{-8}$. Lowering $\delta$ by a relative $10^{-7}$ leaves every difference sum at most $1-2\times10^{-7}$, far above any rounding error, and changes $\sum f$ by at most $3.3\times10^{-4}$. As an end-to-end check we formed a feasible point of the construction explicitly at $N=3000$. Its moment matrix has smallest eigenvalue $6.1\times10^{-5}$, $\operatorname{diag}(\Gamma)=f$ to $10^{-17}$ and $\Gamma\ge0$, and direct summation of (iv) agrees with the fast Fourier transform to $4\times10^{-16}$.
+
+The first version of this paper stated the asymptotic form of \eqref{eq:feasible} as Conjecture~7.7. It is now a theorem.
+
+\begin{theorem}[Theorem~\ref{thm:pair}; Appendix~\ref{app:E}]\label{thm:h2}
+Let $\Dp=\int_0^\infty\bigl(1-r(u)/2\bigr)_+\dd u=0.2281\ldots$. Then $\hh_2(N)=\sqrt N+\frac{2\sqrt2}3N^{1/4}+O(1)$. More precisely:
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=*]
+\item There is $N_0$, depending only on the constants $C_0,\kappa$ of Lemma~\ref{lem:renewal}(b), such that for every $N\ge N_0$
+\[
+\hh_2(N)\ge\sqrt N+\frac{2\sqrt2}3N^{1/4}-2-\frac83\Dp-2\sqrt2\,N^{-1/4}-\varepsilon(N),\qquad\varepsilon(N)=O\bigl(N^{1/4}e^{-\kappa N^{1/4}/2}\bigr).
+\]
+\item With $C$ the constant of Proposition~\ref{prop:discrete},
+\[
+\hh_2(N)\le\sqrt N+\frac{2\sqrt2}3N^{1/4}+\frac49+\frac{3C}{32\sqrt2}+o(1).
+\]
+\item Let $\hh_2^+(N)$ be the value of \eqref{eq:sdp} with the distinct-sum constraints
+\[
+\sum_{x<y,\ x+y=s}\Gamma(x,y)+[s\text{ even}]\,f(s/2)\le1\qquad(0\le s\le2N-2)
+\]
+and the Sherali--Adams inequalities $f(x)+f(y)-1\le\Gamma(x,y)\le f(x)$ added. Then $\hh_2^+(N)\le\hh_2(N)$, and the lower bound of \textup{(a)} holds for $\hh_2^+(N)$ whenever $N\ge\max(N_0,10^4)$.
+\end{enumerate}
+\end{theorem}
+
+The lower constant is $2+\frac83\Dp=2.608\ldots$. The proof of the lower half modifies the construction above in one respect: the whole measure $\frac14\mu_1$ at each end, atom and renewal profile together, is averaged over the same window of $\ell\approx\sqrt N$ sites, and the atom weight stays at $\beta=1$ while $H$ is lowered slightly. Averaging over a window convolves the pair function with a triangle, so Lemma~\ref{lem:flat} keeps it flat, and the atoms' self-pairs acquire exactly the triangular profile of the Fej\'er hole. Of the error sources of the construction above, the finite width of the atoms and the atom--bulk pairs at short lags disappear, the reduction $\tilde\psi<\psi$ becomes the explicit constant $\Dp$, and discretization becomes a lattice-count error of relative size $2/\ell$. The upper half applies Proposition~\ref{prop:h2upper} to the certificates of Proposition~\ref{prop:discrete} at a resolution $m\approx N^{1/8}(\log N)^{1/2}$ that grows with $N$. With exactly the parameters of the proof, the construction is feasible at $N=10^4,\dots,10^7$ with shortfalls between $2.70$ and $2.62$, each below the proved bound (Table~\ref{tab:E1}). With $\delta$ enlarged to the largest feasible value the proof construction comes within $1.13$, and the construction of Table~\ref{tab:feasible}, which has no written error analysis, remains about $0.1$ better.
+
+\emph{Effective forms.} With Lemma~\ref{lem:renewal}(b) the threshold $N_0$ and the constant in (b) are effective, though we have not evaluated them. Williams \cite{Williams-pair} independently gave the first effective proof, for $N\ge2^{60}$, with lower constant $2572$ and upper constant $1$. The joint note \cite{AW-note} combines the two constructions and proves, for every integer $N\ge26^4=456{,}976$,
+\[
+\sqrt N+\frac{2\sqrt2}3N^{1/4}-3\ \le\ \hh_2^+(N)\ \le\ \hh_2(N)\ <\ \sqrt N+\frac{2\sqrt2}3N^{1/4}+1,
+\]
+for the relaxations as specified there; its upper half transfers Chen's finite comparison \cite{Chen} to the relaxation. A sharper treatment of the lattice error, which is a difference of fractional parts and integrates against a function of bounded variation to $O(N^{-3/4})$, would lower the constant in (a) to $\frac12+\frac83\Dp+o(1)\approx1.11$.
+
+\subsection{Structure of the optimum at moderate \texorpdfstring{$N$}{N}}\label{sec:moderate}
+
+We solved \eqref{eq:sdp} for $20\le N\le180$ with Clarabel \cite{Clarabel} through CVXPY \cite{CVXPY}, after block-diagonalizing by the reflection $x\mapsto N-1-x$. Table~\ref{tab:moderate} compares the optimum with $h(N)$ and with the finite-$N$ smoothing bound $s(N)$ of Section~\ref{sec:h2def}, for the linear kernel, minimized over $H$.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}rrlll@{}}
+\toprule
+$N$ & $h(N)$ & $\hh_2(N)$ & $s(N)$ & $s(N)-\hh_2(N)$\\
+\midrule
+20 & 6 & 6.4291 & 6.5822 & 0.1531\\
+32 & 7 & 7.9189 & 8.0726 & 0.1537\\
+40 & 8 & 8.7405 & 8.8939 & 0.1534\\
+50 & 9 & 9.6469 & 9.7993 & 0.1524\\
+64 & 10 & 10.7568 & 10.9089 & 0.1521\\
+80 & 11 & 11.8671 & 12.0198 & 0.1527\\
+100 & 12 & 13.0938 & 13.2489 & 0.1551\\
+120 & 13 & 14.1959 & 14.3522 & 0.1563\\
+140 & 14 & 15.2037 & 15.3612 & 0.1575\\
+160 & 15 & 16.1372 & 16.2958 & 0.1586\\
+180 & 16 & 17.0104 & 17.1699 & 0.1595\\
+\bottomrule
+\end{tabular}
+\caption{The pair-level relaxation against the smoothing bound. The gap stays between $0.152$ and $0.160$ while $N$ grows ninefold; a difference of $0.05$ in the second-order constant would open it by about $0.08$ over this range.}\label{tab:moderate}
+\end{table}
+
+Two warnings on reading Table~\ref{tab:moderate}. First, second-order constants cannot be fitted reliably from $N\le180$. Fitting $\sqrt N+\gamma N^{1/4}+c_0+c_1N^{-1/4}$ to $s(N)$ itself, whose limit is $0.943$, returns anything from $0.85$ to $0.96$. The asymptotic claim therefore rests on Theorem~\ref{thm:h2}, not on these fits. Second, Clarabel flagged some instances as possibly inaccurate. The returned solutions satisfy every constraint of \eqref{eq:sdp} to within $10^{-9}$, and re-solving without the symmetry reduction gives identical values at $N=20$, $40$ and $64$.
+
+\emph{The optimal dual is the smoothing certificate.} Denote by $y_d$ the optimal multipliers of the difference constraints (iv). They fit $y_d\approx c\,R^*(d/H_{\mathrm{fit}})$, with $R^*(s)=\frac23(1-|s|)^2(2+|s|)$ the autocorrelation of $2x$ (Theorem~\ref{thm:extremal}). The relative $L^2$ misfit is $6.1\%$, $4.1\%$, $3.3\%$, $2.9\%$, $2.6\%$ and $2.5\%$ at $N=32$, $50$, $64$, $80$, $100$ and $120$. The fitted scale $H_{\mathrm{fit}}$ is $22.2$, $30.7$, $35.3$, $39.6$, $47.7$ and $55.6$, against $22$, $30$, $35$, $41$, $49$ and $56$ for the optimal $H$ of $s(N)$. The only visible departure is at $d=1$. The flat kernel of Lindstr\"om fits more than twice as badly ($5.8\%$ at $N=120$).
+
+\emph{The optimal primal is the configuration of Section~\ref{sec:reach}.} At $N=120$:
+\begin{itemize}[leftmargin=*]
+\item \emph{Endpoints and atoms.} The endpoints have $f=0.98$. The first six sites at each end carry total mass $2.49$, against $N^{1/4}/\sqrt2=2.34$ predicted within $\sqrt N/2\approx5.5$ sites. A depleted stretch follows.
+\item \emph{Bulk hard core.} In the middle half, $\Gamma(x,x+d)=0$ for $1\le d\le6$, and $\Gamma(x,x+d)\approx f(x)f(x+d)$ from $d=8$ on; the predicted radius is $\sqrt N/2\approx5.5$.
+\item \emph{Hyperuniformity.} The covariance hole sums to about $-1$ per point.
+\item \emph{Difference budgets.} Condition (iv) is tight for every $d\le56$, against $\sqrt2\,N^{3/4}\approx51$.
+\end{itemize}
+
+\emph{Other pair constraints.} Two further families of pair-level constraints are valid for Sidon sets: the distinct sums $\sum_{x<y,\,x+y=s}\Gamma(x,y)+f(s/2)\le1$, and the Sherali--Adams inequalities $\Gamma(x,y)\le f(x)$ and $\Gamma(x,y)\ge f(x)+f(y)-1$. Adding them lowers the optimum by $0.019$ at $N=12$ and by $0.006$ at $N=100$, and by Theorem~\ref{thm:h2}(c) by at most $O(1)$ for every $N$.
+
+\subsection{Beyond pairs}\label{sec:beyond}
+The following results are preliminary; the sizes involved are small.
+
+\begin{lemma}\label{lem:lifted}
+Consider any relaxation with triple variables $T(x,y,z)$, standing for the probability that $x,y,z\in A$, that contains the lifted budgets
+\begin{equation}\label{eq:lifted}
+\sum_xT(x,x+d,z)\le f(z),\qquad\sum_x\bigl[\Gamma(x,x+d)-T(x,x+d,z)\bigr]\le1-f(z),
+\end{equation}
+that is, (iv) multiplied by $\one_z$ and by $1-\one_z$. If $\sum_x\Gamma(x,x+d)=1$, then $\sum_xT(x,x+d,z)=f(z)$ for every $z$.
+\end{lemma}
+
+\begin{proof}
+The two inequalities in \eqref{eq:lifted} sum to (iv).
+\end{proof}
+
+In words, wherever the difference budget is full, the number of pairs at difference $d$ must be uncorrelated with every point indicator. In the extremal configuration every budget below $H$ is full.
+
+The independent atoms of \eqref{eq:construction} violate this: conditioning on an atom point adds its own pairs at short lags. Deterministic atoms have constant indicators, so they satisfy every constraint that involves them, at every level. They can be used at the pair level at $O(1)$ cost.
+
+\emph{Deterministic atoms.} Take for the two atoms the first and second halves, $m$ points each, of the Sidon set of Ruzsa \cite{Ruzsa} for the smallest prime $p\ge2m+1$. Their difference sets $D_1$ and $D_2$ are disjoint, and $|D|=m(m-1)$ for $D=D_1\cup D_2$. The two halves sit at the two ends, the second translated rather than reflected, so that the pairs between them also have distinct differences. At a lag in $D$ the atoms already use the whole budget, so every other pair at that lag must vanish. Three changes to the construction \eqref{eq:construction} achieve this:
+\begin{itemize}[leftmargin=*]
+\item \emph{Hole.} Replace $\Phi_\ell$ by the Toeplitz matrix with entries $1$ at lags in $\{0\}\cup D$ and $0$ elsewhere. Its symbol is at most $1+2|D|$, so the argument of Lemma~\ref{lem:hole} goes through with $\delta$ replaced by $c=1/(1+2|D|)$.
+\item \emph{Cap.} Cap the profile $\psi$ at $c$. This makes $\tilde\psi=\psi$, so pairs of bulk points at lags in $D$ vanish exactly.
+\item \emph{Depleted zone.} Set $\psi=0$ within span $+\max D$ of each end, so that no atom--bulk pair falls at a lag in $D$.
+\end{itemize}
+We checked the result in exact arithmetic where it matters: the atom--atom pair counts are integers, every one is at most $1$, and at each lag carrying such a pair the other contributions to (iv) vanish to rounding (below $10^{-15}$). Every other lag was checked after lowering $\delta$ by a relative $10^{-7}$.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}rrllll@{}}
+\toprule
+$N$ & $m$ & $t$ & $\delta\sqrt N$ & $\sum_xf(x)$ & $\sqrt N+\frac{2\sqrt2}3N^{1/4}-\sum f$\\
+\midrule
+$10^4$ & 7 & 1.2 & 1.0356 & 107.324 & 2.10\\
+$10^5$ & 13 & 1.25 & 1.0358 & 330.962 & 2.03\\
+$10^6$ & 22 & 1.414 & 1.0060 & 1027.411 & 2.40\\
+$10^7$ & 40 & 1.5 & 1.0041 & 3213.196 & 2.10\\
+\bottomrule
+\end{tabular}
+\caption{Feasible points of \eqref{eq:sdp} whose atoms are genuine Sidon sets. The shortfall is $O(1)$, about $1.1$ larger than in Table~\ref{tab:feasible}; its fluctuations come from the integer choice of $m$.}\label{tab:detatoms}
+\end{table}
+
+The extra cost has two sources. The depleted zones have length between $2.2\sqrt N$ and $2.7\sqrt N$. The cap removes the part of $\frac14\mu_1$ above the bulk density, and a bulk density between $0.4\%$ and $3.6\%$ above $N^{-1/2}$ recovers it. The atoms of the extremal configuration can therefore be taken to be genuine Sidon sets, and any obstruction beyond the pair level must live in the bulk. At the pair level the bulk must use every difference below $H$ once in expectation, except the set $D$ of about $\sqrt N/2$ differences left to the atoms.
+
+\emph{Three points on the interval.} The three-point relaxation $\hh_3(N)$ adds the triple variables $T$ and six sets of constraints:
+\begin{itemize}[leftmargin=*]
+\item positive semidefiniteness of the moment matrices localized at $z\in A$ and at $z\notin A$, for every $z$;
+\item the lifted budgets \eqref{eq:lifted};
+\item $T(x,x+d,x+2d)=0$, since a Sidon set contains no three-term progression;
+\item the Sherali--Adams bounds $T\le\Gamma$ and $T(x,y,z)\ge\Gamma(x,y)+\Gamma(x,z)-f(x)$ and their permutations;
+\item $\Gamma\le f$.
+\end{itemize}
+It was solved with Clarabel, and with SCS \cite{SCS} for $N\ge32$; the two agree to four decimals at $N=26$.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}lllllll@{}}
+\toprule
+$N$ & 12 & 18 & 20 & 26 & 32 & 40\\
+\midrule
+$h(N)$ & 5 & 6 & 6 & 7 & 7 & 8\\
+$\hh_2(N)$ & 5.1194 & 6.1340 & 6.4291 & 7.2237 & 7.9189 & 8.7405\\
+$\hh_3(N)$ & 5.0000 & 6.0149 & 6.3271 & 7.1370 & 7.8554 & 8.6916\\
+$\hh_2-\hh_3$ & 0.119 & 0.119 & 0.102 & 0.087 & 0.064 & 0.049\\
+\bottomrule
+\end{tabular}
+\caption{Three-point information lowers the relaxation by an amount that shrinks with $N$, where a second-order improvement would require growth like $N^{1/4}$.}\label{tab:three}
+\end{table}
+
+At $N=20$, the lifted budgets and the localized positive semidefiniteness do most of the work, and they are synergistic: each alone recovers about a third of the reduction. Excluding three-term progressions adds a little. In the author's report \cite[Theorem~6.8]{Akwei-V6} the lower half of Theorem~\ref{thm:h2} is extended to $\hh_3(N)$, so that three-point information gains only $O(1)$ as well; that argument has since been corrected and made explicit, and will appear separately.
+
+\emph{A cyclic model of the bulk.} To isolate the bulk, consider translation-invariant relaxations on $\Z_n$ with $n=q^2-1$. The Sidon condition is taken in $\Z_n$, and every difference in a symmetric forbidden set $F$ of $q-2$ nonzero residues is excluded. Since $q(q-1)=n-1-(q-2)$, the counting bound is exactly $q$, and the pair-level relaxation attains it. We compare three forbidden sets of the same size:
+\begin{itemize}[leftmargin=*]
+\item the \emph{subgroup}: the nonzero multiples of $q+1$, which are exactly the residues Bose's sets \cite{Bose} miss;
+\item \emph{short lags}: $\pm1,\dots,\pm\lfloor(q-2)/2\rfloor$, together with $n/2$ when $q$ is odd;
+\item \emph{random lags}: the same number of random pairs $\pm d$, again with $n/2$ when $q$ is odd. At $q=7$ these are $\pm2$, $\pm23$ and $24$; at $q=8$ the draw gave $\pm5$, $\pm10$ and $\pm15$.
+\end{itemize}
+The four-point relaxation uses the moment matrix indexed by the subsets of size at most $2$, with nonnegativity, monotonicity, and exact zeros on every set of at most four elements that contains a repeated difference or a forbidden one. It is block-diagonalized by the Fourier transform on $\Z_n$, and it returns exactly $4$ and $5$ on the Singer moduli $n=13$ and $n=21$ \cite{Singer}.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}rlllll@{}}
+\toprule
+$n=q^2-1$ & forbidden set & pair & three-point & four-point & largest genuine set\\
+\midrule
+24 & subgroup & 5 & 5 & 5.0000 & 5\\
+24 & short lags & 5 & 5 & 4.2983 & 4\\
+24 & random lags & 5 & 5 & 4.2983 & 4\\
+48 & subgroup & 7 & 7 & 7.0000 & 7\\
+48 & short lags & 7 & 7 & 6.9720 & 6\\
+48 & random lags & 7 & 7 & 6.9720 & 6\\
+63 & subgroup & 8 & 8 & 8.0000 & 8\\
+63 & short lags & 8 & 8 & 8.0000 & 7\\
+63 & random lags & 8 & 8 & 8.0000 & 7\\
+\bottomrule
+\end{tabular}
+\caption{The cyclic model. The largest genuine sets were determined by exhaustive search. At $n=63$ the four-point relaxation was solved with SCS \cite{SCS}; the returned solutions are feasible to within $3\times10^{-8}$, so, since the counting bound caps every relaxation at $q$, the values $8$ are exact up to residuals of that order. For the subgroup at $n=63$ the value follows without computation, since a genuine set of size $8$ exists.}\label{tab:cyclic}
+\end{table}
+
+A set of size $q$ whose differences cover all residues except the forbidden ones exists only for the subgroup; for the other two shapes the largest genuine set has $q-1$ elements. The pair and three-point relaxations nevertheless return exactly $q$ for every shape.
+
+The four-point relaxation contains the Sidon condition in its native form, $a+b=c+d$, and at $n=24$ it sees the obstruction: it closes $70\%$ of the gap between the counting bound and the truth. At $n=48$ it closes $2.8\%$, and at $n=63$ none of it. Where it cuts, it separates the subgroup from the other two shapes, not short lags from random ones. (For odd $q$ the forbidden sets contain $n/2$ and for even $q$ they do not, so the three sizes are not perfectly comparable.)
+
+So the obstruction is arithmetic and global. It is invisible at the pair and three-point levels, and what the four-point level captures of it disappears by $n=63$. This suggests that no fixed level of the moment hierarchy captures it as $n$ grows, although three small sizes cannot settle the question.
+
+\subsection{Consequences}
+This answers, at the first natural level, the question raised at the start of this section. The level-one moment relaxation \eqref{eq:sdp} is an extension of the smoothing method that keeps the variance term and the difference slack. Its dual problem is the dual of a semidefinite program, of which smoothing certificates are feasible points: the kernel autocorrelations are the multipliers of (iv), and the Cauchy--Schwarz direction is the positive semidefinite multiplier of (i). At moderate $N$ its optimal dual is the extremal smoothing certificate up to local corrections.
+
+Its second-order constant is $2\sqrt2/3$, and its value is determined to $O(1)$ (Theorem~\ref{thm:h2}), also with the distinct-sum and Sherali--Adams constraints. Keeping the variance term therefore gains only $O(1)$ as long as the argument sees one- and two-point statistics, and the evidence of Section~\ref{sec:beyond} suggests that three- and four-point statistics add little.
+
+In the cyclic model, what separates the relaxations from genuine Sidon sets is a design-type question: whether a near-perfect difference set with a prescribed set of missing differences exists. An argument that goes below $2\sqrt2/3$ probably has to use arithmetic structure of that kind, rather than the statistics of a fixed number of points.
+
+\section{Discussion}\label{sec:discussion}
+
+\emph{Consequences for Erd\H{o}s Problem~30.} Theorem~\ref{thm:main} closes the question of how far the vector-valued smoothing method can take the second-order constant: exactly to $2\sqrt2/3$, and no further, for symmetric and two-sided certificates alike. The certificate of Theorem~\ref{thm:cert} is within $4.5\times10^{-7}$ of that limit, so further optimization inside the framework is pointless. The qualitative conclusion, that the method cannot reach the $o(N^{1/4})$ regime, let alone the $N^\varepsilon$ of Erd\H{o}s Problem~30, follows already from any positive lower bound; what Theorem~\ref{thm:main} adds is the exact location of the wall. The window--table method of \cite{COT} stops at the same wall (Remark~\ref{rem:WT}), and so does the fixed-kernel energy method \cite{Chen}.
+
+\emph{What an improvement would have to retain.} The framework discards two quantities: the variance term in Cilleruelo's identity for the number of representations \cite{Cilleruelo}, which is nonnegative and is thrown away when the energy is bounded; and the slack in the bound $d(h)\le1$ on the multiplicity of small differences. Any argument that goes below $2\sqrt2/3$ must keep at least one of them. Section~\ref{sec:pair} shows that keeping them at the level of pair statistics is not enough: the natural relaxation that does so has value $\sqrt N+(2\sqrt2/3)N^{1/4}+O(1)$ (Theorem~\ref{thm:h2}).
+
+\emph{Why a renewal measure?} The covering condition asks that the boundary profiles, averaged against the kernel over every window, be at least $1$. Its dual is a measure $\mu$ on shifts with $\mu\star R\ge4$, which is a renewal-type equation. The extremal certificate makes it an equality. The uniform law and the linear kernel are tied together ($2x$ is the density of the maximum of two independent uniform variables), but this is an observation, not an explanation. The identity of Lemma~\ref{lem:weight}, that the renewal measure's own autocorrelation, corrected by its cumulative mass and a linear term, is constant on its first window, is what makes the bound blind to the shape of the kernels. We would like a conceptual proof of it; ours is a calculation. Lemma~\ref{lem:flat} gives one reading of it: a set whose density near each end follows $\frac14\mu_1$ has a flat pair function on the first window.
+
+\emph{The same constant elsewhere.} The constant $2\sqrt2/3$ also governs linear-multiplicity rulers. Gupta and O'Bryant \cite{GO} proved the lower bound $L(n)\ge(2\sqrt2/3+o(1))n^{3/2}$ for the minimum diameter $L(n)$ of an $n$-mark linear-multiplicity ruler and asked whether it is attained; Williams \cite{Williams-LM} proved $L(n)\sim(2\sqrt2/3)n^{3/2}$, and determined $L(n)$ exactly in \cite{Williams-LMexact}. Gupta and van Doorn have independently obtained the asymptotic \cite{GvD}. In both problems the extremal object has a linear profile: here the kernel $\rho(x)=2x$, there the gap counts of the optimal rulers, which grow linearly. We do not know a reduction between the two problems.
+
+\emph{Open questions.}
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=*]
+\item Does a fixed number $K\ge2$ of symmetric kernels reach $2\sqrt2/3$? One kernel does not \cite{AW-WT}, and Theorem~\ref{thm:symfamily} uses $m/2$ kernels.
+\item Does the decaying repair of Appendix~\ref{app:D} remove the factor $\log m$ from Proposition~\ref{prop:discrete}?
+\item Do other smoothing schemes (windows of varying width, weighted energies, higher-order Cauchy--Schwarz) have a similarly explicit limit?
+\item Can an argument that uses the arithmetic structure of dense Sidon sets, rather than the statistics of a fixed number of their points, go below $2\sqrt2/3$? Section~\ref{sec:pair} shows that the pair-level relaxation cannot, and that three- and four-point relaxations capture little of the obstruction that separates it from genuine Sidon sets.
+\end{enumerate}
+
+\subsection*{Acknowledgements}
+I thank Ariel Williams for her independent audit of the proof of Theorem~\ref{thm:lower}, for the extension in Corollary~\ref{cor:signed}, and for our joint work \cite{AW-note,AW-WT}. Much of the computation, proof checking and drafting for this paper was done with AI assistance (Claude, Anthropic). The author has checked the arguments and is responsible for any errors. The paper has not been refereed.
+
+\appendix
+\counterwithin*{table}{section}
+\renewcommand{\thetable}{\thesection\arabic{table}}
+
+\section{Verified certificates}\label{app:A}
+
+Each row of Table~\ref{tab:A1} was rationalized, its boundary program re-solved for the rational kernels, its boundary vectors rounded and repaired by a uniform increment, and all covering inequalities checked over $\Q$ ($Lm+1$ for symmetric and $2(Lm+1)$ for two-sided certificates). The constants were then evaluated exactly. For the rows of the symmetric family of Theorem~\ref{thm:symfamily}, the kernels were rounded to integers over $10^{12}$ and the boundary vectors repaired by uniform increments of at most $2.3\times10^{-11}$, and each certificate was checked by three independent exact checkers.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}lrrrrlll@{}}
+\toprule
+certificate & $m$ & $L$ & $K$ & inequalities & $a$ & $b$ & $\gamma$\\
+\midrule
+two-sided, optimized & 32 & 4 & 2 & 258 & 1.3131380851 & 0.6770798880 & 0.9429206688\\
+two-sided, optimized & 64 & 4 & 2 & 514 & 1.3230863497 & 0.6718702582 & 0.9428374024\\
+two-sided, optimized & 128 & 4 & 2 & 1026 & 1.3281707583 & 0.6692681652 & 0.9428162103\\
+two-sided, optimized & 256 & 4 & 2 & 2050 & 1.3305653396 & 0.6680561258 & 0.9428108643\\
+symmetric, optimized & 512 & 4 & 2 & 2049 & 1.3286071522 & 0.6690407889 & 0.9428108915\\
+linear kernel $2x$ & 256 & 8 & 1 & 4098 & 1.3333282471 & 0.6666717951 & 0.9428108696\\
+linear kernel $2x$ & 512 & 8 & 1 & 8194 & 1.3333320618 & 0.6666679802 & 0.9428095208\\
+symmetric family & 128 & 8 & 64 & 1025 & 1.333251953159 & 0.666748046890 & 0.942837809902\\
+symmetric family & 256 & 8 & 128 & 2049 & 1.333312988234 & 0.666687011774 & 0.942816234419\\
+symmetric family & 512 & 8 & 256 & 4097 & 1.333328247092 & 0.666671753640 & 0.942810840342\\
+symmetric family & 1024 & 6 & 512 & 6145 & 1.333332061750 & 0.666667938506 & 0.942809491335\\
+\bottomrule
+\end{tabular}
+\caption{Verified certificates. Because the optimum is flat in some directions, $a$ and $b$ of the optimized rows are not individually converged; only $\gamma$ is. For the linear kernel, $a=4/3-1/(3m^2)$, and for the symmetric family $a=4/3-1/(3n^2)$ with $n=m/2$, up to the rounding of the kernels. The last row is the certificate of Theorem~\ref{thm:cert}(a).}\label{tab:A1}
+\end{table}
+
+\emph{Code and data.} The certificate of Theorem~\ref{thm:cert}(a), in plain text, with two independent exact checkers and negative controls, is deposited at \cite{Akwei-Z1}. The two-kernel certificates of Table~\ref{tab:scans} are deposited at \cite{Akwei-Z2}. The optimizer, the remaining certificates, the continuum evaluator used for Section~\ref{sec:numerics} and the scripts for Section~\ref{sec:pair} and Appendices~\ref{app:D} and~\ref{app:E} are available from the author.
+
+\section{\texorpdfstring{Proof of Proposition~\ref{prop:discrete}}{Proof of Proposition 5.2}}\label{app:B}
+
+Throughout, $C_0$ and $\kappa$ are the constants of Lemma~\ref{lem:renewal}(b), $\rho(x)=2x$, and $\omega$ is the profile of Theorem~\ref{thm:extremal} at the end that sees $\rho$, so $\omega=\frac14(\mu_1\star\rho)=\frac12\rho+\frac12(r\star\rho)$.
+
+\begin{lemma}\label{lem:B1}
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=*]
+\item $\omega(t)=e^t-1$ on $[0,1)$, and $\omega(t)=\int_{t-1}^t(t-y)\,r(y)\dd y$ for $t\ge1$.
+\item $1\le r\le e$, so $-1\le g\le e-2$ and $|g|\le1$.
+\item $\omega$ is $C^1$ on $(0,1)$ and on every interval $(k,k+1)$, $k\ge1$, with $\omega'(t)=e^t$ on $(0,1)$ and $\omega'(t)=r(t)-r(t-1)$ on $(1,\infty)$ away from the integers; in particular $|\omega'|\le4$.
+\item For $t\ge1$, $|\omega(t)-1|\le\frac12\sup_{[t-1,t]}|g|\le\frac12C_0e^{-\kappa(t-1)}$; in particular $0\le\omega\le2$ on $[1,\infty)$.
+\item $\omega$ jumps by $-1$ at $t=1$, from $e-1$ to $e-2$, and is continuous on $(1,\infty)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) For $t\ge1$, $\rho(t)=0$ and $\omega(t)=\int_0^1x\,r(t-x)\dd x$; substitute $y=t-x$. (b) On $[0,1)$, $r(x)=e^x\in[1,e)$. On $[1,2)$, $r(x)=e^{x-1}(e-x)$ increases to $e^{e-2}<e$ at $x=e-1$ and decreases afterwards, and its values at the ends are $e-1$ and $e(e-2)$, both above $1$. For $x\ge1$, $r(x)=\int_{x-1}^xr$ by Lemma~\ref{lem:renewal}(a), so $r$ stays between the infimum and the supremum of its values on $[0,2)$. (c) Differentiating (a), $\omega'(t)=-r(t-1)+\int_{t-1}^tr=r(t)-r(t-1)$, using Lemma~\ref{lem:renewal}(a) again; $r$ is continuous except at $1$, so this is continuous on each $(k,k+1)$. Then $|\omega'|\le|g(t)|+|g(t-1)|\le2$ on $(1,\infty)$, and $\omega'=e^t<4$ on $(0,1)$. (d) Since $\int_{t-1}^t(t-y)\cdot2\dd y=1$, $\omega(t)-1=\int_{t-1}^t(t-y)\,g(y)\dd y$, and $\int_{t-1}^t(t-y)\dd y=\frac12$. (e) follows from (a) and (c): $\omega(1^-)=e-1$, and $\omega(1^+)=\int_0^1(1-y)e^y\dd y=e-2$.
+\end{proof}
+
+\emph{Construction.} Fix $m\ge2$, $L=\max(2,\lceil(2/\kappa)\log m\rceil)$ and $n=Lm$, and write $I_j=[j/m,(j+1)/m)$. The kernel is $p_i=\int_{I_i}2x\dd x=(2i+1)/m^2$ for $i<m$, so $a=m\sum_ip_i^2=4/3-1/(3m^2)$. At the end whose covering condition involves the reversed kernel, take $v_j=1$ for every $j$. At the other end put $\bar u_j=m\int_{I_j}\omega$ for $j<n$, $\bar u_j=1$ for $j\ge n$, and
+\begin{equation}\label{eq:B1}
+u_j=\bar u_j+\eta\ (j<n),\qquad u_j=1\ (j\ge n),\qquad\eta=4/m^2+\varepsilon_L,\qquad\varepsilon_L=\sup_{t\ge L-1}|\omega(t)-1|.
+\end{equation}
+
+\emph{Covering.} At the reversed end every covering sum equals $\sum_ip_{m-1-i}=1$. At the other end write $C_q=\sum_ip_iu_{q+i}$ and $\bar C_q=\sum_ip_i\bar u_{q+i}$, and let $\pi_q=\sum_{i:\,q+i<n}p_i$ be the mass of the kernel inside the box at shift $q$. Then $C_q=\bar C_q+\eta\pi_q$, and it suffices to show $1-\bar C_q\le\eta\pi_q$ for $0\le q<n$; for $q=n$ every entry is $1$.
+
+\emph{Interior shifts, $0\le q\le n-m$.} Here $\pi_q=1$ and the window $[q/m,q/m+1]$ lies in $[0,L]$. Since $x\in I_i$ exactly when $q/m+x\in I_{q+i}$, and $\bar\rho_i=mp_i$ is the mean of $\rho$ on $I_i$,
+\[
+\int_0^1\rho(x)\,\omega(q/m+x)\dd x-\bar C_q=\sum_i\int_{I_i}\bigl(\rho(x)-\bar\rho_i\bigr)\bigl(\omega(q/m+x)-\bar u_{q+i}\bigr)\dd x,
+\]
+because the cross terms integrate to zero on each cell. The left integral equals $1$ by Theorem~\ref{thm:extremal}. On each cell $|\rho-\bar\rho_i|\le1/m$. The only discontinuity of $\omega$, at $t=1$, lies on a cell boundary, so Lemma~\ref{lem:B1}(c) gives $|\omega(q/m+x)-\bar u_{q+i}|\le4/m$. Summing over the $m$ cells, $|1-\bar C_q|\le m\cdot(1/m)\cdot(1/m)\cdot(4/m)=4/m^2\le\eta\pi_q$.
+
+\emph{Far-end shifts, $n-m<q<n$.} Every kernel cell with $q+i\ge n$ meets an entry equal to $1$, so $1-\bar C_q=\sum_{i:\,q+i<n}p_i(1-\bar u_{q+i})$. Each cell $I_{q+i}$ with $q+i<n$ lies in $[L-1,L)$, since $q/m>L-1$, so $|1-\bar u_{q+i}|\le\varepsilon_L$ and $1-\bar C_q\le\pi_q\varepsilon_L\le\eta\pi_q$. The point is that the deficit carries the factor $\pi_q$, which can be as small as $p_0=1/m^2$. Bounding it by $\varepsilon_L$ alone would require $\eta\ge\varepsilon_L/\pi_q$, of order $m^2\varepsilon_L$.
+
+\emph{Cost.} Only the second end contributes, and $b-1=\frac1m\sum_{j<n}\bigl((\bar u_j+\eta)^2-1\bigr)$. By Cauchy--Schwarz on each cell $\bar u_j^2\le m\int_{I_j}\omega^2$, so $\frac1m\sum_{j<n}(\bar u_j^2-1)\le\int_0^L(\omega^2-1)=-1/3-\int_L^\infty(\omega^2-1)$, using $\int_0^\infty(\omega^2-1)=b-1=-1/3$ for the certificate of Theorem~\ref{thm:extremal}. For $t\ge L\ge2$, Lemma~\ref{lem:B1}(d) gives $|\omega^2-1|\le3|\omega-1|\le\frac{3C_0}2e^{-\kappa(t-1)}$, so the tail is at most $\frac{3C_0}{2\kappa}e^{-\kappa(L-1)}$. The increment adds $\frac{2\eta}m\sum_{j<n}\bar u_j+\eta^2L\le2\eta\int_0^L\omega+\eta^2L\le2\eta(2L+1)+\eta^2L$, since $\omega\le e-1$ on $[0,1)$ and $\omega\le2$ beyond. Hence
+\begin{equation}\label{eq:B2}
+b\le\frac23+\frac{3C_0}{2\kappa}e^{-\kappa(L-1)}+2\eta(2L+1)+\eta^2L.
+\end{equation}
+By the choice of $L$, $e^{-\kappa L}\le m^{-2}$. By Lemma~\ref{lem:B1}(d), $\varepsilon_L\le\frac12C_0e^{-\kappa(L-2)}\le\frac12C_0e^{2\kappa}m^{-2}$, so $\eta\le(4+\frac12C_0e^{2\kappa})m^{-2}$ and every term of \eqref{eq:B2} beyond $2/3$ is at most a constant times $(\log m)/m^2$. As $a\le4/3$, $a\cdot b\le8/9+C(\log m)/m^2$. Finally $b\ge8/(9a)>0$ by Theorem~\ref{thm:lower}, so Proposition~\ref{prop:twosided} applies to these certificates, and together with Corollary~\ref{cor:floor} this gives $\gamma^*=2\sqrt2/3$. \qed
+
+\begin{remark}
+The factor $\log m$ comes only from spreading $\eta$ over the whole box. The interior deficits have a definite leading term, and a repair localized to the shifts where they occur should give $O(m^{-2})$, consistent with the behaviour $2/(9m^2)$ of the exactly optimal certificates in Table~\ref{tab:linear}; for the symmetric family this is done in Appendix~\ref{app:D}. Numerically, the construction of this appendix is feasible at $m=32$, $64$ and $128$. There its interior deficits are at most $1.8\times10^{-5}$ at $m=128$, against the bound $4/m^2=2.4\times10^{-4}$, and its far-end deficits relative to $\pi_q$ are at most $1.1\times10^{-7}$, against $\varepsilon_L=6.7\times10^{-7}$.
+\end{remark}
+
+\section{The smoothing inequality for two-sided certificates}\label{app:C}
+
+We prove Proposition~\ref{prop:twosided}, following the proof of \cite[Theorem~2.1]{HZ} with the one change needed for asymmetric kernels, and make the $O(1)$ term explicit. In this appendix the kernels are indexed by $r=1,\dots,K$, so that $k$ can denote the size of a Sidon set, and after translation Sidon sets lie in $\{0,1,\dots,N-1\}$. For a two-sided certificate write $C_q$ and $D_q$ for the left-hand sides of the two systems in \eqref{eq:cover2}.
+
+\begin{lemma}\label{lem:C1}
+Let $A\subset\{0,\dots,N-1\}$ be a Sidon set with $k$ elements, let a two-sided certificate at resolution $(m,L,K)$ satisfy \eqref{eq:cover2}, and let $h\ge1$ be an integer with $H=mh$ and $N\ge2LH$. Then
+\begin{equation}\label{eq:C1}
+k^2\le(N-1+bH)\Bigl(1+\frac{(k-1)a}{H}\Bigr).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+\emph{Kernels.} Put $K_r(t)=p^{(r)}_i/h$ for $ih\le t<(i+1)h$, $0\le i<m$, and $K_r(t)=0$ otherwise, so $K_r\ge0$ and $\sum_tK_r(t)=1$. Let $S_r(x)=\sum_{y\in A}K_r(x-y)$, which is supported in $J=\{0,\dots,N+H-2\}$.
+
+\emph{Energy.} With $C_r(d)=\sum_tK_r(t)K_r(t+d)\ge0$, we have $\|S_r\|^2=\sum_{y,y'\in A}C_r(y-y')=kC_r(0)+\sum_{y\ne y'}C_r(y-y')$. Since $A$ is Sidon, the differences $y-y'$ with $y\ne y'$ are distinct. As $C_r\ge0$, the last sum is therefore at most $\sum_{d\ne0}C_r(d)=1-C_r(0)$. Since $C_r(0)=\sum_ih(p^{(r)}_i/h)^2=a_r/H$ with $a_r=m\sum_i(p^{(r)}_i)^2$, averaging gives
+\begin{equation}\label{eq:C2}
+\sum_r\lambda_r\|S_r\|^2\le1+\frac{(k-1)a}{H}.
+\end{equation}
+
+\emph{Weights.} Let $B_L=\{0,\dots,LH-1\}$ and $B_R=\{N+H-1-LH,\dots,N+H-2\}$, which are disjoint since $N\ge2LH$. Define $Q_r$ on $J$ by $Q_r(x)=u^{(r)}_j$ when $jh\le x<(j+1)h$, and $Q_r(x)=v^{(r)}_j$ when $jh\le N+H-2-x<(j+1)h$ ($0\le j<Lm$ in both cases), and $Q_r(x)=1$ otherwise. Then $\sum_xQ_r(x)^2=N+H-1+h\sum_j[(u^{(r)}_j)^2-1]+h\sum_j[(v^{(r)}_j)^2-1]$, and averaging with $hm=H$ and the definition of $b$ gives
+\begin{equation}\label{eq:C3}
+\sum_r\lambda_r\|Q_r\|^2=N-1+bH.
+\end{equation}
+
+\emph{Covering.} We claim that for every $x\in\{0,\dots,N-1\}$
+\begin{equation}\label{eq:C4}
+c(x):=\sum_r\lambda_r\sum_{t=0}^{H-1}K_r(t)\,Q_r(x+t)\ge1.
+\end{equation}
+The window $\{x,\dots,x+H-1\}$ meets $B_L$ only if $x<LH$, and meets $B_R$ only if $x\ge N-LH$; since $N\ge2LH$, it meets at most one of them. If it meets neither, every value of $Q_r$ in it is $1$ and $c(x)=1$. If $x<LH$, write $x=qh+\tau$ with $0\le q<Lm$ and $0\le\tau<h$. For $t$ in block $i$ of $K_r$, the $h-\tau$ positions with $t-ih<h-\tau$ fall in block $q+i$ of $Q_r$ and the other $\tau$ in block $q+i+1$, where blocks with index at least $Lm$ carry the value $1$. Hence $c(x)=(1-\tau/h)C_q+(\tau/h)C_{q+1}\ge1$. If $x\ge N-LH$, write $x=N-1-(qh+\tau)$ with $0\le q<Lm$ and $0\le\tau<h$, and substitute $t'=H-1-t$. Then $N+H-2-(x+t)=qh+\tau+t'$, and $t$ lies in block $i$ exactly when $t'$ lies in block $m-1-i$, so $K_r(t)=p^{(r)}_{m-1-i'}/h$ when $t'$ lies in block $i'$. The left-end computation, with $p^{(r)}$ replaced by its reversal and $u^{(r)}$ by $v^{(r)}$, gives $c(x)=(1-\tau/h)D_q+(\tau/h)D_{q+1}\ge1$. This is the only point at which \cite{HZ} uses symmetry, through $K_s=K_{H-1-s}$.
+
+\emph{Conclusion.} Summing \eqref{eq:C4} over $x\in A$ and exchanging the sums gives $k\le\sum_r\lambda_r\langle Q_r,S_r\rangle$. By Cauchy--Schwarz in the direct sum of $K$ copies of $\ell^2(J)$, weighted by $\lambda_r$,
+\[k^2\le\Bigl(\sum_r\lambda_r\|Q_r\|^2\Bigr)\Bigl(\sum_r\lambda_r\|S_r\|^2\Bigr),\]
+and \eqref{eq:C2} and \eqref{eq:C3} give \eqref{eq:C1}.
+\end{proof}
+
+\begin{corollary}[Proposition~\ref{prop:twosided}, explicit form]\label{cor:C2}
+Let a two-sided certificate satisfy \eqref{eq:cover2} with $b>0$, and put $\gamma=\sqrt{ab}$ and $N_1=N+bm$. Then for all $N\ge N_0(a,b,m,L)$,
+\begin{equation}\label{eq:C5}
+h(N)\le\sqrt{N_1}+\gamma N_1^{1/4}+\frac{\gamma^2}2+\frac{\gamma^3}{8N_1^{1/4}}=\sqrt N+\gamma N^{1/4}+\frac{ab}2+o(1).
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+Let $A\subset\{0,\dots,N-1\}$ be a Sidon set with $k=h(N)$ elements. Weakening \eqref{eq:C1} gives $k^2\le N+bH+Nka/H+abk$. Take $h=\lceil H^*/m\rceil$ with $H^*=\sqrt{Nka/b}$. Then $bH<bH^*+bm$ and $Nka/H\le bH^*=\gamma\sqrt{Nk}$, so $k^2\le N_1+2\gamma\sqrt{N_1k}+\gamma^2k=(\sqrt{N_1}+\gamma\sqrt k)^2$. Thus $k\le\sqrt{N_1}+\gamma\sqrt k$, so $\sqrt k\le\bigl(\gamma+\sqrt{\gamma^2+4\sqrt{N_1}}\bigr)/2$ and $k\le\sqrt{N_1}+\bigl(\gamma^2+\gamma\sqrt{\gamma^2+4\sqrt{N_1}}\bigr)/2$. Now use $\sqrt{\gamma^2+4\sqrt{N_1}}\le2N_1^{1/4}+\gamma^2/(4N_1^{1/4})$. The hypothesis $N\ge2LH$ of Lemma~\ref{lem:C1} holds for large $N$: from $k(k-1)/2\le N-1$ we get $k\le\sqrt{2N}+1$, so $H<H^*+m=O(N^{3/4})$.
+\end{proof}
+
+\emph{Relation to \cite{HZ}.} For a symmetric certificate with $u=v=w$, \eqref{eq:C1} is \cite[(12)]{HZ}, and \eqref{eq:C2}, \eqref{eq:C3}, \eqref{eq:C4} are \cite[(5)]{HZ}, \cite[(10)]{HZ} and \cite[(6)]{HZ}. Apart from the right-boundary step, the only difference is in the last step. In place of the choice of $H$ in \cite{HZ}, which uses the Erd\H{o}s--Tur\'an bound to control $k$, the inequality $k\le\sqrt{N_1}+\gamma\sqrt k$ makes the argument self-contained and gives the explicit constant $ab/2$.
+
+\emph{Mechanical check.} We implemented the construction literally at integer positions, and checked \eqref{eq:C2}, \eqref{eq:C3}, \eqref{eq:C4} and \eqref{eq:C1}. The covering \eqref{eq:C4} was checked at every position, not only at elements of $A$, together with its identification with the interpolated discrete sums. The test used six certificates (random asymmetric kernels with one and two kernels, the linear kernel, and the optimized two-sided certificate at $m=32$), five Sidon sets (Ruzsa's sets with $30$, $46$ and $60$ elements in intervals of length $769$, $2014$ and $3349$, an Erd\H{o}s--Tur\'an set and a greedy random set) and $h=1,2,3$. Every check passed, the interpolation identity to $4\times10^{-16}$. Swapping $u$ and $v$, or using one vector at both ends, makes the covering fail: its minimum drops to $0.44$ for the linear kernel.
+
+\section{Symmetric certificates reach \texorpdfstring{$2\sqrt2/3$}{2√2/3}}\label{app:D}
+
+This appendix proves Theorem~\ref{thm:symfamily}. Explicit certificates of the original Hou--Zhao framework, with $n$ centred uniform kernels at resolution $m=2n$, satisfy $a\cdot b\le8/9+C/n^2$ for every $n$. The argument follows Appendix~\ref{app:B} and uses three facts proved above: the dual identity behind Lemma~\ref{lem:dual}, the constant weight of the renewal multiplier (Lemma~\ref{lem:weight} and Theorem~\ref{thm:lower}), and the Wiener--Hopf identity $(\mu_1\star R^*)(u)=4$ of Theorem~\ref{thm:extremal}. It is simpler than Appendix~\ref{app:B} in two places.
+\begin{itemize}[leftmargin=*]
+\item The kernels are constant on cells, so averaging the boundary profiles over cells changes no covering sum.
+\item The covering defect decays exponentially, so it is repaired by an exponentially decaying increment rather than a uniform one. This gives the rate $1/n^2$, the rate the exactly optimal certificates show.
+\end{itemize}
+Constants written $C,C',\dots$ depend only on the constants $C_0,\kappa$ of Lemma~\ref{lem:renewal}(b); Proposition~\ref{prop:D7} evaluates them.
+
+\subsection*{Statement}
+Fix $n\ge1$ and put $m=2n$. For $1\le l\le n$ let $p^{(l)}\in\R^m$ be uniform on the $2l$ central cells, and let the mixing weights be $\lambda_l$:
+\[
+p^{(l)}_i=\frac1{2l}\ \ (n-l\le i\le n+l-1),\quad p^{(l)}_i=0\ \text{ otherwise};\qquad\lambda_l=\frac{4l^3}{n^4}\ \ (1\le l<n),\qquad\lambda_n=\frac{2n-1}{n^2}.
+\]
+Each $p^{(l)}$ reads the same in reverse order, so these are kernels of the original, symmetric framework.
+
+\begin{theorem}\label{thm:D1}
+There are constants $C$, $C'$ and $L_0\ge3$, depending only on $C_0$ and $\kappa$, with the following property. For every $n\ge1$ and every $L\ge L_0$ there are boundary vectors $w^{(l)}\in\R^{Lm}$ such that $(p,w,\lambda)$ is a symmetric certificate at resolution $(m,L,n)$, with
+\[
+a=\frac43-\frac1{3n^2},\qquad b\le\frac23+\frac C{n^2}+C'Le^{-\kappa L}.
+\]
+In particular, with $L=\max(L_0,\lceil(3/\kappa)\log(n+1)\rceil)$, $a\cdot b\le8/9+C''/n^2$ for a constant $C''$ depending only on $C_0$ and $\kappa$.
+\end{theorem}
+
+\begin{corollary}\label{cor:D2}
+$\gsym=2\sqrt2/3$. The infimum over the symmetric certificates of Hou and Zhao equals the infimum over two-sided certificates, and the symmetric certificates of Theorem~\ref{thm:D1} approach it at rate $O(1/m^2)$.
+\end{corollary}
+
+\begin{proof}
+Theorem~\ref{thm:D1} gives $\gsym\le\sqrt{8/9+C''/n^2}$ for every $n$, so $\gsym\le2\sqrt2/3$. Corollary~\ref{cor:floor} gives $\gsym\ge2\sqrt2/3$.
+\end{proof}
+
+Every certificate of Theorem~\ref{thm:D1} has $b\ge8/(9a)>0$ by Theorem~\ref{thm:lower}, so Proposition~\ref{prop:HZ} applies to it directly, and no two-sided extension is needed.
+
+\subsection*{The kernels and their autocorrelation}
+The mixture of the $n$ kernels has exactly the autocorrelation of the linear kernel discretized at resolution $n$. This is the discrete form of the identity $R^*=\int_0^14t^3\,T_t\dd t$.
+
+Write $I_j=[j/m,(j+1)/m)$ for the cells. Read as a step function, $p^{(l)}$ is the density $\rho_l=m\,p^{(l)}_i$ on $I_i$, that is, the uniform density on the interval $J_l=[(n-l)/m,(n+l)/m)$ of length $h_l=l/n$. It is symmetric about $\frac12$, so its reflection $\bar\rho_l(x)=\rho_l(1-x)$ is $\rho_l$ itself. Its autocorrelation is the triangle $T_h$ with $h=h_l$, and the mixed autocorrelation is $R_n$:
+\[
+T_h(s)=\frac{(h-|s|)_+}{h^2},\qquad R_n=\sum_{l=1}^n\lambda_l\,T_{l/n}.
+\]
+Let $\rho^{(n)}$ be the cell averages of $2x$ on the coarser grid of mesh $1/n$, so $\rho^{(n)}=(2i+1)/n$ on $[i/n,(i+1)/n)$.
+
+\begin{lemma}\label{lem:D3}
+\textup{(a)} $R_n$ is the autocorrelation of $\rho^{(n)}$. \textup{(b)} $\sum_l\lambda_l=1$, every $\lambda_l>0$, and $a=m\sum_l\lambda_l\sum_i(p^{(l)}_i)^2=R_n(0)=4/3-1/(3n^2)$.
+\end{lemma}
+
+\begin{proof}
+Let $p_i=(2i+1)/n^2$ for $0\le i<n$, and let $r(k)=\sum_ip_ip_{i+k}$ be its discrete autocorrelation, with $r(k)=0$ for $k\ge n$. Summing over the $n-k$ admissible $i$, with $t=n-k$,
+\[
+n^4\,r(k)=\sum_{i<t}(2i+1)(2i+1+2k)=\frac{t(4t^2-1)}3+2kt^2=-\frac23t^3+2nt^2-\frac t3,\qquad0\le k\le n.
+\]
+The second difference of this cubic in $k$ is $-4t+4n=4k$. Hence the second differences $\Delta^2r(l)=r(l+1)-2r(l)+r(l-1)$ are
+\[
+\Delta^2r(l)=\frac{4l}{n^4}\ \ (1\le l\le n-1),\qquad\Delta^2r(n)=r(n-1)=\frac{2n-1}{n^4},
+\]
+the last because $r(n)=r(n+1)=0$. Put $d(l)=r(l)-r(l-1)$, which vanishes for $l\ge n+1$. Summation by parts gives, for $0\le k\le n$,
+\[
+\sum_{l=k+1}^n(l-k)\,\Delta^2r(l)=\sum_{l=k+1}^n(l-k)\bigl(d(l+1)-d(l)\bigr)=-\sum_{l=k+1}^nd(l)=r(k).
+\]
+With $\lambda_l=l^2\,\Delta^2r(l)$, which are the weights of the statement, this reads $r(k)=\sum_l\lambda_l(l-k)_+/l^2$ for $0\le k\le n$.
+
+Now compare $R_n$ with the autocorrelation $S$ of $\rho^{(n)}$. At a node $s=k/n$, $S(k/n)=n\,r(k)$ and $T_{l/n}(k/n)=n(l-k)_+/l^2$, so $R_n(k/n)=S(k/n)$ for every $k$. Both functions are even and linear between consecutive nodes. For $S$ this holds because $\rho^{(n)}$ is a step function on the grid of mesh $1/n$. For $R_n$ it holds because each $T_{l/n}$ has its corners at $0$ and $\pm l/n$. Hence $R_n=S$, which is (a).
+
+For (b), the weights are positive by the formulas above. Integrating (a) gives $\sum_l\lambda_l=\int R_n=(\int\rho^{(n)})^2=1$. Each $p^{(l)}$ has $2l$ entries equal to $1/(2l)$, so $m\sum_i(p^{(l)}_i)^2=n/l$, and $a=\sum_l\lambda_ln/l=R_n(0)=S(0)=n\,r(0)=(4n^2-1)/(3n^2)$.
+\end{proof}
+
+For $l<n$ the weight $\lambda_l=4h_l^3\cdot(1/n)$ is a Riemann sum for the density $4h^3$ of the continuum mixture. The last weight, $\lambda_n\approx2/n$, puts extra mass on the full-width uniform kernel.
+
+\subsection*{Distance to the extremal autocorrelation}
+
+\begin{lemma}\label{lem:D4}
+Let $E=R_n-R^*$. Then $E$ is even, continuous and supported in $[-1,1]$, $\int E=0$, and $|E(s)|\le\varepsilon$ for every $s$, where $\varepsilon=3/n^2$.
+\end{lemma}
+
+\begin{proof}
+Both $R_n$ and $R^*$ are autocorrelations of probability densities supported in $[0,1]$. So $E$ is even and continuous, vanishes outside $[-1,1]$, and has $\int E=1-1=0$. By evenness it suffices to take $s\ge0$. Write $\rho(x)=2x$ on $[0,1]$ and $\rho^{(n)}=\rho+\delta$ by Lemma~\ref{lem:D3}. On each cell $C_i=[i/n,(i+1)/n)$ with midpoint $c_i$, $\delta(x)=-2(x-c_i)$. So $|\delta|\le1/n$, $\int_{C_i}\delta=0$, and
+\[
+\int_{C_i}|\delta|=\frac1{2n^2},\qquad\int_{C_i}\delta(x)\,x\dd x=-2\int_{C_i}(x-c_i)^2\dd x=-\frac1{6n^3},\qquad\int_0^1\delta^2=\frac1{3n^2}.
+\]
+Expanding the autocorrelation of $\rho+\delta$ gives $E=A+B+D$, with
+\[
+A(s)=\int\delta(x)\,\rho(x+s)\dd x,\qquad B(s)=\int\rho(x)\,\delta(x+s)\dd x,\qquad D(s)=\int\delta(x)\,\delta(x+s)\dd x.
+\]
+The cells fall into three kinds for $A$. If $C_i+s\subset[0,1)$, then $\rho(x+s)=2x+2s$ on $C_i$, and the contribution is $2\int\delta(x)x\dd x=-1/(3n^3)$, using $\int\delta=0$. If $C_i+s\subset[1,\infty)$, then $\rho(x+s)=0$ and the contribution is $0$. At most one cell straddles the point $1-s$; there $|\rho|\le2$, so the contribution is at most $2\int|\delta|=1/n^2$. There are $n$ cells, so $|A(s)|\le n/(3n^3)+1/n^2=4/(3n^2)$. Substituting $y=x+s$ turns $B$ into $\int\delta(y)\rho(y-s)\dd y$, and the same three cases give $|B(s)|\le4/(3n^2)$. By Cauchy--Schwarz, $|D(s)|\le\int\delta^2=1/(3n^2)$. Adding, $|E(s)|\le3/n^2$.
+\end{proof}
+
+The bound is crude. Numerically $n^2\sup|E|=0.33$, $0.40$, $0.45$, $0.47$, $0.49$ and $0.50$ at $n=1$, $4$, $8$, $16$, $64$ and $256$, attained near $s=1$, and $E(0)=-1/(3n^2)$. Only the order $1/n^2$ matters below.
+
+\subsection*{Boundaries generated by a multiplier}
+When both ends carry the boundary profiles $\omega_k=\frac14(\mu\star\rho_k)$ generated by one multiplier $\mu$, the covering sums and the cost depend on the kernels only through $R$. This is the equality case of Lemma~\ref{lem:dual}, written as an identity. For a multiplier $\mu=4\cdot\Leb+\nu$ and an autocorrelation $R$, write $\mathsf B(R,\mu)$ for the right-hand side of \eqref{eq:dual}:
+\[
+\mathsf B(R,\mu)=G+\int T\dd\nu-\frac18\iint R(u-v)\,\nu(\mathrm du)\,\nu(\mathrm dv),\qquad G=\int|s|R(s)\dd s,\quad T(v)=\int_v^\infty R.
+\]
+
+\begin{lemma}\label{lem:D5}
+Let $\rho_1,\dots,\rho_K$ be symmetric probability densities on $[0,1]$ with weights $\lambda_k$ and mixed autocorrelation $R$. Let $\mu=4\cdot\Leb+\nu$ be a multiplier, and put $\omega_k=\frac14(\mu\star\rho_k)$ and $\Delta=\frac14(\mu\star R)-1$ on $[0,\infty)$. Assume $\omega_k-1\in L^1\cap L^2$ and $\Delta\in L^1(\mu)$. Then for every $u\ge0$
+\begin{align*}
+&\textup{(i)}\quad\sum_k\lambda_k\int_0^1\rho_k(x)\,\omega_k(u+x)\dd x=1+\Delta(u),\\
+&\textup{(ii)}\quad1+2\sum_k\lambda_k\int_0^\infty(\omega_k^2-1)=\mathsf B(R,\mu)+\int_0^\infty\Delta\dd\mu.
+\end{align*}
+\end{lemma}
+
+\begin{proof}
+(i) Substitute $\omega_k(t)=\frac14\int\rho_k(t-v)\,\mu(\mathrm dv)$ and use Fubini:
+\[
+\sum_k\lambda_k\int\rho_k(x)\,\omega_k(u+x)\dd x=\frac14\int\mu(\mathrm dv)\sum_k\lambda_k\int\rho_k(x)\rho_k(x+u-v)\dd x=\frac14(\mu\star R)(u).
+\]
+(ii) Put $e_k=\omega_k-1$, so that $\frac12(\mu\star\rho_k)=2(e_k+1)$. Pointwise, $2e_k+e_k^2-\frac12e_k(\mu\star\rho_k)=-e_k^2$. Integrate over $[0,\infty)$, weight by $\lambda_k$ and sum:
+\[
+\sum_k\lambda_k\int_0^\infty(2e_k+e_k^2)=\frac12\sum_k\lambda_k\int_0^\infty e_k\,(\mu\star\rho_k)-\sum_k\lambda_k\int_0^\infty e_k^2.
+\]
+By Fubini, as in (i), the first term is $\frac12\int\Delta\dd\mu$: substituting $t=v+x$ gives $\int e_k(\mu\star\rho_k)=\int\mu(\mathrm dv)\int\rho_k(x)e_k(v+x)\dd x$, and the $\lambda$-average of the inner integral is $\Delta(v)$ by (i). The second term is $-\sum_k\lambda_k\int\bigl(\frac14(\mu\star\rho_k)-1\bigr)^2$. The proof of Lemma~\ref{lem:dual} evaluates this quantity at each end, with $\rho_k$ at one end and $\bar\rho_k$ at the other, and shows that the two ends sum to $\mathsf B(R,\mu)-1$. Here $\bar\rho_k=\rho_k$, so both ends are equal and $-2\sum_k\lambda_k\int e_k^2=\mathsf B(R,\mu)-1$. Doubling the display, since both ends carry $\omega_k$, and noting $\omega_k^2-1=2e_k+e_k^2$, gives (ii).
+\end{proof}
+
+\emph{The renewal multiplier.} Take $\mu=\mu_1=2\delta_0+2r(u)\dd u$, so $\nu=2\delta_0+2g$. If $R$ is supported in $[-1,1]$, the computation in the proof of Theorem~\ref{thm:lower} at $w=1$ is an equality, because the bracket there equals exactly $8/3$ on $(0,1)$ by Lemma~\ref{lem:weight}. Hence
+\[
+\mathsf B(R,\mu_1)=\frac83\int_0^\infty R-\frac12R(0)=\frac43-\frac{R(0)}2.
+\]
+For $R=R_n$ this is $\frac43-\frac12\bigl(\frac43-\frac1{3n^2}\bigr)=\frac23+\frac1{6n^2}$. For $R=R^*$, Theorem~\ref{thm:extremal} gives $\Delta\equiv0$ and recovers $b=2/3$ for any decomposition of $R^*$ into symmetric kernels, in particular for the continuum mixture $\int_0^14t^3\,T_t\dd t$.
+
+\subsection*{The covering defect}
+With $\mu=\mu_1$, the covering sums of the $n$ kernels differ from $1$ by $O(1/n^2)$, and the difference decays like $e^{-\kappa u}$. Let $\omega_l=\frac14(\mu_1\star\rho_l)$ and $\Delta=\frac14(\mu_1\star R_n)-1$. Theorem~\ref{thm:extremal} gives $\frac14(\mu_1\star R^*)\equiv1$ on $[0,\infty)$, so $\Delta=\frac14(\mu_1\star E)$ with $E=R_n-R^*$ as in Lemma~\ref{lem:D4}.
+
+\begin{lemma}\label{lem:D6}
+For every $u\ge0$, with $\varepsilon=3/n^2$ and $C_2=\max(5/2,C_0)$,
+\[
+|\Delta(u)|\le C_2\,\varepsilon\,e^{-\kappa(u-1)_+},\qquad\int_0^\infty|\Delta|\dd\mu_1\le2C_2\,\varepsilon\Bigl(1+e+\frac e\kappa\Bigr).
+\]
+\end{lemma}
+
+\begin{proof}
+Write $\mu_1=2\delta_0+4\cdot\Leb+2g(v)\dd v$. The flat part gives $\int_{-\infty}^uE$, and since $E$ is even with $\int E=0$, $\int_{-\infty}^0E=0$. Hence
+\[
+\Delta(u)=\frac12E(u)+\int_0^uE(s)\dd s+\frac12\int_0^\infty g(v)\,E(u-v)\dd v.
+\]
+The last integral runs over $v\in[u-1,u+1]\cap[0,\infty)$, because $E$ vanishes outside $[-1,1]$. If $0\le u\le1$, the three terms are at most $\varepsilon/2$, $\varepsilon$ and $\frac12\cdot\varepsilon\cdot2=\varepsilon$, using $|g|\le1$ (Lemma~\ref{lem:B1}(b)) on an interval of length at most $2$; so $|\Delta(u)|\le\frac52\varepsilon$. If $u\ge1$, then $E(u)=0$ and $\int_0^uE=\frac12\int E=0$, and on $[u-1,u+1]$, $|g(v)|\le C_0e^{-\kappa(u-1)}$, so $|\Delta(u)|\le\frac12\cdot\varepsilon\cdot2\cdot C_0e^{-\kappa(u-1)}$. For the integral, Lemma~\ref{lem:B1}(b) gives $r\le e$, so $\int|\Delta|\dd\mu_1\le2|\Delta(0)|+2e\int_0^\infty|\Delta|$, and $\int_0^\infty e^{-\kappa(u-1)_+}\dd u=1+1/\kappa$.
+\end{proof}
+
+In particular $\Delta\in L^1(\mu_1)$, and $\omega_l-1\in L^1\cap L^2$ by the decay bound \eqref{eq:D1} below. So Lemma~\ref{lem:D5} applies to the $n$ kernels with $\mu=\mu_1$.
+
+\subsection*{\texorpdfstring{Proof of Theorem~\ref{thm:D1}}{Proof of Theorem D.1}}
+The boundary is built in three steps: repair the continuum profiles $\omega_l$ by a decaying increment, average over cells, and truncate at depth $L$. Each step keeps every covering sum at least $1$ and adds $O(1/n^2)$ or $O(Le^{-\kappa L})$ to $b$. Throughout, $\varepsilon=3/n^2\le3$, $\beta=C_2\varepsilon$, and $\omega_l=\frac14(\mu_1\star\rho_l)\ge0$. Two elementary bounds are used repeatedly. First, for $t\ge1$ the atom of $\mu_1$ does not reach the support of $\rho_l$, and the flat part integrates $\rho_l$ to $1$, so
+\begin{equation}\label{eq:D1}
+\omega_l(t)-1=\frac12\int_{t-1}^t\rho_l(t-v)\,g(v)\dd v,\qquad|\omega_l(t)-1|\le\frac{C_0}2e^{-\kappa(t-1)}\quad(t\ge1).
+\end{equation}
+Second, for every nonincreasing $\varphi\ge0$ on $[0,\infty)$,
+\begin{equation}\label{eq:D2}
+\int_0^\infty\omega_l\,\varphi=\frac14\int\mu_1(\mathrm dv)\int\rho_l(x)\,\varphi(v+x)\dd x\le\frac14\int\varphi\dd\mu_1\le\frac14\Bigl(2\varphi(0)+2e\int_0^\infty\varphi\Bigr).
+\end{equation}
+
+\emph{Step 1: a decaying repair.} Put $\eta(t)=\beta e^{-\kappa(t-2)_+}$ and $\Omega_l=\omega_l+\eta$. Since $\eta$ is nonincreasing and $\rho_l$ lives on $[0,1]$, the repair raises every covering sum by at least $\eta(u+1)=\beta e^{-\kappa(u-1)_+}$. By Lemma~\ref{lem:D5}(i) and Lemma~\ref{lem:D6}, for every $u\ge0$,
+\[
+\sum_l\lambda_l\int\rho_l(x)\,\Omega_l(u+x)\dd x\ge1+\Delta(u)+\beta e^{-\kappa(u-1)_+}\ge1.
+\]
+The continuum cost of the repaired profiles is $B_\infty=1+2\sum_l\lambda_l\int_0^\infty(\Omega_l^2-1)$. Expand $\Omega_l^2-1=(\omega_l^2-1)+2\omega_l\eta+\eta^2$. By Lemma~\ref{lem:D5}(ii), the first part contributes $\mathsf B(R_n,\mu_1)+\int\Delta\dd\mu_1$. By \eqref{eq:D2} with $\varphi=e^{-\kappa(t-2)_+}$, $\int\omega_l\eta\le\beta C_4$ with $C_4=\frac12+\frac e2(2+1/\kappa)$. And $\int\eta^2=\beta^2(2+1/(2\kappa))$. Using Lemma~\ref{lem:D6},
+\[
+B_\infty\le\frac23+\frac1{6n^2}+2C_2\varepsilon\Bigl(1+e+\frac e\kappa\Bigr)+4\beta C_4+2\beta^2\Bigl(2+\frac1{2\kappa}\Bigr)\le\frac23+\frac C{n^2}.
+\]
+
+\emph{Step 2: cell averages.} Put $\tilde w^{(l)}_j=m\int_{I_j}\Omega_l$ for every $j\ge0$. The kernels are constant on cells, $\rho_l=m\,p^{(l)}_i$ on $I_i$. Hence, for every $q\ge0$,
+\[
+\sum_ip^{(l)}_i\,\tilde w^{(l)}_{q+i}=\sum_i\rho_l\big|_{I_i}\int_{I_{q+i}}\Omega_l=\int_0^1\rho_l(x)\,\Omega_l(q/m+x)\dd x.
+\]
+So each discrete covering sum equals the continuum covering sum at $u=q/m$, and is at least $1$ by Step~1. Unlike Appendix~\ref{app:B}, there is no averaging error to repair. By Cauchy--Schwarz on each cell, $(\tilde w_j)^2\le m\int_{I_j}\Omega^2$, so
+\[
+1+\frac2m\sum_l\lambda_l\sum_{j\ge0}\bigl((\tilde w^{(l)}_j)^2-1\bigr)\le B_\infty.
+\]
+The sum converges by the decay bound in Step~3.
+
+\emph{Step 3: truncation.} By \eqref{eq:D1} and the definition of $\eta$, for $t\ge2$,
+\[
+|\Omega_l(t)-1|\le\frac{C_0}2e^{-\kappa(t-1)}+\beta e^{-\kappa(t-2)}\le C_6\,e^{-\kappa t},\qquad C_6=\frac{C_0}2e^\kappa+3C_2e^{2\kappa}.
+\]
+Put $\varepsilon_L=C_6e^{-\kappa(L-1)}$, and let $L_0$ be the least $L\ge3$ with $\varepsilon_L\le1$. Cell averages inherit the bound, so $|\tilde w^{(l)}_j-1|\le\varepsilon_L$ for every cell $I_j\subset[L-1,\infty)$. For $L\ge L_0$ define the certificate's boundary vectors by
+\[
+w^{(l)}_j=\tilde w^{(l)}_j+\varepsilon_L\ \ (j<Lm),\qquad w^{(l)}_j=1\ \ (j\ge Lm).
+\]
+
+\emph{Covering.} For $q\le Lm-m$ every cell $q+i$ lies in the box. The sum is then the Step~2 sum plus $\varepsilon_L$, so it is at least $1$. For $Lm-m<q\le Lm$, split the kernel cells into those inside the box and those past it:
+\[
+\sum_l\lambda_l\sum_ip^{(l)}_i\,w^{(l)}_{q+i}=1-\sum_l\lambda_l\sum_{i:\,q+i<Lm}p^{(l)}_i\bigl(1-\tilde w^{(l)}_{q+i}-\varepsilon_L\bigr)\ge1.
+\]
+Every cell inside the box at such a shift lies in $[L-1,L)$, where $1-\tilde w\le\varepsilon_L$, so each term in the subtracted sum is at most $0$. As in Appendix~\ref{app:B}, the deficit carries the in-box mass as a factor, so one increment of size $\varepsilon_L$ repairs all far-end shifts at once.
+
+\emph{Cost.} With the discrete $b$ of \eqref{eq:ab},
+\[
+b=\Bigl[1+\frac2m\sum_l\lambda_l\sum_{j\ge0}(\tilde w_j^2-1)\Bigr]-\frac2m\sum_l\lambda_l\sum_{j\ge Lm}(\tilde w_j^2-1)+\frac{4\varepsilon_L}m\sum_l\lambda_l\sum_{j<Lm}\tilde w_j+2L\varepsilon_L^2.
+\]
+The four terms are bounded as follows.
+\begin{enumerate}[label=\arabic*.,leftmargin=*]
+\item The bracket is at most $B_\infty$ by Step~2.
+\item For $j\ge Lm$, $|\tilde w_j-1|\le C_6e^{-\kappa j/m}\le1$, so $|\tilde w_j^2-1|\le3|\tilde w_j-1|$. Also $\frac1m\sum_{j\ge Lm}e^{-\kappa j/m}\le(1+1/\kappa)e^{-\kappa L}$. So the tail term is at most $6C_6(1+1/\kappa)e^{-\kappa L}$.
+\item $\frac1m\sum_{j<Lm}\tilde w_j=\int_0^L\Omega_l$. By \eqref{eq:D2} with $\varphi=\one_{[0,L]}$, $\int_0^L\omega_l\le\frac12+\frac e2L$, and $\int\eta\le3C_2(2+1/\kappa)$. So the third term is at most $4\varepsilon_L\bigl(\frac12+\frac e2L+3C_2(2+1/\kappa)\bigr)$.
+\item The last term is $2L\varepsilon_L^2\le2L\varepsilon_L$.
+\end{enumerate}
+Since $\varepsilon_L=C_6e^\kappa e^{-\kappa L}$, terms 2 to 4 together are at most $C'Le^{-\kappa L}$. Hence, using Lemma~\ref{lem:D3} for $a$ and $a\le4/3$ for the product,
+\[
+a=\frac43-\frac1{3n^2},\qquad b\le\frac23+\frac C{n^2}+C'Le^{-\kappa L},\qquad a\cdot b\le\frac89+\frac43\Bigl(\frac C{n^2}+C'Le^{-\kappa L}\Bigr).
+\]
+Finally, if $L=\max(L_0,\lceil(3/\kappa)\log(n+1)\rceil)$, then $e^{-\kappa L}\le(n+1)^{-3}$ and $L\le L_0+1+(3/\kappa)\log(n+1)$. So $Le^{-\kappa L}\le C'''/n^2$, and $a\cdot b\le8/9+C''/n^2$. \qed
+
+\subsection*{Explicit constants}
+
+\begin{proposition}\label{prop:D7}
+Take $C_0=3$ and $\kappa=(\ln3)/2$ from Lemma~\ref{lem:renewal}(b), so that $e^\kappa=\sqrt3$. For every $n\ge1$ and every $L\ge8$, the construction in the proof of Theorem~\ref{thm:D1}, with $\beta=9/n^2$ and $\varepsilon_L=C_6\cdot3^{-(L-1)/2}$, $C_6=27+3\sqrt3/2$, is a symmetric certificate with $a=4/3-1/(3n^2)$ and
+\[
+b\le\frac23+\frac{361.11}{n^2}+\frac{471.46}{n^4}+(7654.32+381.24\,L)\,3^{-L/2}.
+\]
+With $L=2\lceil3\log_3(n+1)\rceil+16$, which is $20$ at $n=1$ and $52$ at $m=1024$, $a\cdot b\le8/9+482/n^2+629/n^4$.
+\end{proposition}
+
+\begin{proof}
+The proof of Theorem~\ref{thm:D1} goes through unchanged; only the constants are evaluated (Table~\ref{tab:D1}). In Lemma~\ref{lem:D6}, $C_2=\max(5/2,C_0)=3$, so $\beta=C_2\varepsilon=9/n^2$. In Step~1, $B_\infty\le\mathsf B(R_n,\mu_1)+K_\Delta\varepsilon+4\beta C_4+2\beta^2(2+1/(2\kappa))$ with $\mathsf B(R_n,\mu_1)=2/3+1/(6n^2)$ and $K_\Delta=2C_2(1+e+e/\kappa)$; with $\varepsilon=3/n^2$ and $\beta=9/n^2$ this is $2/3+A_1/n^2+A_2/n^4$. In Step~3, $\beta\le9$ gives $|\Omega_l(t)-1|\le\frac{C_0}2e^{-\kappa(t-1)}+9e^{-\kappa(t-2)}=C_6e^{-\kappa t}$, using $e^{2\kappa}=3$; so $\varepsilon_L\le1$ exactly when $L\ge1+2\log_3C_6=7.17$, and $L_0=8$. With $\varepsilon_L=\sqrt3\,C_6\,3^{-L/2}$, the three truncation terms sum to $(P+QL)\,3^{-L/2}$. For the product, $a\cdot\frac23=\frac89-\frac2{9n^2}$ and $a<\frac43$, so $a\cdot b\le\frac89-\frac2{9n^2}+\frac43\bigl[A_1/n^2+A_2/n^4+(P+QL)3^{-L/2}\bigr]$. For $L=2\lceil3\log_3(n+1)\rceil+16$, $3^{-L/2}\le3^{-8}(n+1)^{-3}$ and $L\le6\log_3(n+1)+18$, and a direct evaluation gives $n^2(P+QL)3^{-L/2}\le0.37$ for every $n\ge1$, with the maximum at $n=2$. Then $\frac43(361.103+0.37)-\frac29<482$ and $\frac43\cdot471.459<629$.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+constant & closed form & value & role\\
+\midrule
+$C_2$ & $\max(5/2,C_0)$ & $3$ & Lemma~\ref{lem:D6}\\
+$K_\Delta$ & $2C_2(1+e+e/\kappa)$ & $52.002$ & $\int|\Delta|\dd\mu_1\le K_\Delta\varepsilon$\\
+$C_4$ & $\frac12+\frac e2(2+1/\kappa)$ & $5.6926$ & Step 1: $\int\omega_l\eta\le\beta C_4$\\
+$A_1$ & $\frac16+3K_\Delta+36C_4$ & $361.103$ & Step 1: the $1/n^2$ term of $b$\\
+$A_2$ & $162\,(2+1/(2\kappa))$ & $471.459$ & Step 1: the $1/n^4$ term of $b$\\
+$C_6$ & $\frac{C_0}2\sqrt3+9C_2=27+\frac{3\sqrt3}2$ & $29.599$ & Step 3: $|\Omega_l(t)-1|\le C_6e^{-\kappa t}$\\
+$P$ & $6C_6(1+\frac1\kappa)+4\sqrt3\,C_6\bigl(\frac12+3C_2(2+\frac1\kappa)\bigr)$ & $7654.32$ & Step 3: truncation, constant part\\
+$Q$ & $2\sqrt3\,C_6(e+1)$ & $381.24$ & Step 3: truncation, part linear in $L$\\
+\bottomrule
+\end{tabular}
+\caption{The constants of Theorem~\ref{thm:D1} at $C_0=3$, $\kappa=(\ln3)/2=0.549306$, with $\varepsilon=3/n^2$. Values are rounded up.}\label{tab:D1}
+\end{table}
+
+\emph{Numerical checks.} A literal construction of the certificate of Proposition~\ref{prop:D7}, with the renewal function in closed form, has every covering sum at least $1$; its $n^2(a\cdot b-8/9)$ is $601.8$, $311.4$, $210.9$, $184.1$, $177.2$ and $175.5$ at $n=1$, $2$, $4$, $8$, $16$ and $32$, within a factor $2.8$ of the bound. The construction sits far above the optimal value because $\beta=9/n^2$ is the worst-case defect bound. With $\beta$ and the far-end increment fitted to the actual defect, about $0.2/n^2$, the same kernels give $n^2(a\cdot b-8/9)\approx1.32$, and with the exactly optimal boundary at $L=8$ they give $0.215$, $0.221$, $0.222$ and $0.222$ at $n=4$, $8$, $16$ and $32$, close to $2/9$.
+
+\section{\texorpdfstring{Proof of Theorem~\ref{thm:h2}}{Proof of Theorem 7.7}}\label{app:E}
+
+Throughout, $r$ is the renewal density of the uniform law on $[0,1)$, $g=r-2$, $G_1(t)=\int_0^tg$ and $A(s)=\int_0^\infty g(x)g(x+s)\dd x$. Four facts are used, all proved above.
+\begin{enumerate}[label=\textup{(R\arabic*)},leftmargin=*]
+\item $1\le r\le e$, so $-1\le g\le e-2$ (Lemma~\ref{lem:B1}(b)).
+\item $|g(x)|\le C_0e^{-\kappa x}$ (Lemma~\ref{lem:renewal}(b)); in particular $\|g\|_1\le C_0/\kappa$.
+\item $\int_0^\infty g=-1/3$ (proof of Lemma~\ref{lem:flat}) and $\int_0^\infty g^2=1/3$ (Lemma~\ref{lem:A}).
+\item $\cB(s)=\frac16-\frac12G_1(s)+\frac14\bigl(g(s)+A(s)\bigr)\le s/2$ for every $s>0$, with equality on $(0,1)$ (Lemma~\ref{lem:flat}).
+\end{enumerate}
+One new constant enters, the deficit of the end profile below the bulk, $\Dp=\int_0^\infty(1-r(u)/2)_+\dd u=0.2281\ldots$; only its finiteness matters, and $\Dp\le\frac12\|g\|_1$.
+
+\subsection*{The construction}
+The feasible point is the point of Section~\ref{sec:reach} with one change: the renewal profile is averaged over the same window of $\ell$ sites as the atoms. The atom weight stays at $\beta=1$, and $H$ is lowered slightly instead. Given $N$, put
+\[
+\delta=(N+2\sqrt N)^{-1/2},\qquad\ell=\lfloor1/\delta\rfloor,\qquad c=\frac{\ell-1}2,\qquad\bar c=N-1-c,
+\]
+\[
+H=\sqrt{2\ell(N-\ell)+16\ell^2\Dp^2}-4\ell\Dp,\qquad\cL=\frac{N-\ell}H,\qquad m_a=\frac{\delta H}2.
+\]
+$H$ is the positive root of $H^2/(2\ell)=N-\ell-4H\Dp$, the balance the hole needs in Lemma~\ref{lem:E3}. On $[c,\bar c]$ let
+\[
+\rho(\mathrm dy)=\delta\,\varphi\Bigl(\frac{y-c}H\Bigr)\dd y+m_a(\delta_c+\delta_{\bar c}),\qquad\varphi(u)=1+\tfrac12g(u)+\tfrac12g(\cL-u)\quad(0\le u\le\cL).
+\]
+By (R1), $\varphi\ge0$. In units of $H$ this is the measure of Section~\ref{sec:reach} with both ends in place: bulk density $1$, and at each end an atom $\frac12$ followed by the density $\frac12r$, that is $\frac14\mu_1$. Put
+\[
+f(x)=\frac1\ell\,\rho\bigl([x-\tfrac\ell2,x+\tfrac\ell2)\bigr),\qquad\tilde\psi(x)=\min\Bigl\{f(x),\sqrt{\frac{\delta f(x)(1-f(x))}{1-\delta}}\Bigr\},
+\]
+and let $\Gamma=ff^{\mathsf T}+D(I-\delta\Phi_\ell)D+\operatorname{diag}(\epsilon)$, with $D=\operatorname{diag}(\tilde\psi/\sqrt\delta)$ and $\epsilon=f-f^2-(1-\delta)\tilde\psi^2/\delta$, exactly as in Lemma~\ref{lem:hole}.
+
+\emph{Elementary properties} (for $N\ge N_0$).
+\begin{itemize}[leftmargin=*]
+\item $f$ vanishes outside $\{0,\dots,N-1\}$. The atom at $c$ lies in the window of $x$ exactly when $x=0,\dots,\ell-1$, and the atom at $\bar c$ exactly when $x=N-\ell,\dots,N-1$. So $f$ carries the plateau $m_a/\ell$ on the first and last $\ell$ sites, as in \eqref{eq:construction}.
+\item Every point of $\R$ lies in exactly $\ell$ windows, so $\sum f=\rho(\R)=\delta(N-\ell)+\delta H(1+G_1(\cL))$.
+\item $\sqrt N-1/\sqrt N<\ell\le\sqrt N+1$, $1-\delta<\delta\ell\le1$ and $\delta N\ge\sqrt N-1$.
+\item $\sqrt{2\ell(N-\ell)}-4\ell\Dp\le H\le\sqrt{2\ell N}$, and $\cL\ge N^{1/4}/2$.
+\item $m_a/\ell=\delta H/(2\ell)\ge\delta$, and $f\le m_a/\ell+(e-1)\delta\le N^{-1/4}+2N^{-1/2}<1-\delta$.
+\end{itemize}
+
+\emph{Why the window.} Averaging a measure over a window of $\ell$ sites convolves its pair function with the triangle $\Lambda_\ell(t)=\ell^{-2}(\ell-|t|)_+$ (Lemma~\ref{lem:E1}). Lemma~\ref{lem:flat} makes the continuum pair function flat on $(0,H)$, and convolution keeps it flat. The atoms' self-pairs become exactly $(2m_a^2/\ell)(1-d/\ell)_+$, which is the profile of the Fej\'er hole. In \eqref{eq:construction} only the atoms were spread, and atom--profile pairs at short lags and the finite atom width had to be estimated separately; here they are part of one convolution.
+
+\subsection*{Four lemmas}
+
+\begin{lemma}[window identity]\label{lem:E1}
+Let $\rho$ be a finite positive measure on $\R$, $\ell\ge1$ an integer, $f(x)=\ell^{-1}\rho([x-\ell/2,x+\ell/2))$ for $x\in\Z$, and $\mu$ the law of $z-y$ under $\rho\otimes\rho$. Then $\sum_xf(x)=\rho(\R)$, and for every integer $d\ge0$
+\[
+\sum_xf(x)f(x+d)=\int\Lambda_\ell(d-t)\,\mu(\mathrm dt)+E(d),\qquad|E(d)|\le\frac1{\ell^2}\,\mu\bigl(\{t:\ |t-d|<\ell,\ t\notin\Z\}\bigr).
+\]
+\end{lemma}
+
+\begin{proof}
+A point $y$ lies in the window of $x$ exactly when $x\in(y-\ell/2,y+\ell/2]$, an interval holding $\ell$ integers; this gives $\sum f=\rho(\R)$. For the pair sum, write $w=z-d$. Then $\sum_xf(x)f(x+d)=\ell^{-2}\iint n(y,w)\,\rho(\mathrm dy)\rho(\mathrm dz)$, where $n(y,w)$ counts the integers in $(\max(y,w)-\ell/2,\min(y,w)+\ell/2]$. That half-open interval is empty when $|y-w|\ge\ell$ and otherwise has length $\lambda=\ell-|y-w|$. It holds $\lfloor\lambda\rfloor$ or $\lceil\lambda\rceil$ integers, and exactly $\lambda$ when $\lambda$ is an integer, that is when $z-y\in\Z$. So $n-(\ell-|y-w|)_+$ lies in $(-1,1)$ and vanishes unless $|z-y-d|<\ell$ and $z-y\notin\Z$.
+\end{proof}
+
+For the measure $\rho$ of the construction, $\mu$ has atoms only at $0$ (mass $2m_a^2$, the atoms paired with themselves) and at $\pm(\bar c-c)=\pm(N-\ell)$. All three are integers, so $E(d)$ involves only the absolutely continuous part $\mu_{\mathrm{ac}}$. The atom at $0$ contributes exactly $(2m_a^2/\ell)(1-d/\ell)_+$.
+
+\begin{lemma}[continuum pair density]\label{lem:E2}
+Let $\varrho=\varphi(u)\dd u+\frac12\delta_0+\frac12\delta_\cL$ on $[0,\cL]$. The law of $v-u$ under $\varrho\otimes\varrho$ is $\frac12\delta_0+\frac14(\delta_\cL+\delta_{-\cL})+p(s)\dd s$, with $p$ even, $p=0$ for $|s|>\cL$, and for $0<s<\cL$
+\[
+p(s)=\cL-s+2\cB(s)+W(\cL-s)+\Theta(s),\qquad W(v)=\tfrac13+G_1(v)+\tfrac12g(v)+\tfrac14(g*g)(v),
+\]
+with $|\Theta(s)|\le\bigl(C_0/\kappa+C_0^2/(4\kappa)+C_0^2\cL/4\bigr)e^{-\kappa\cL}$. Put $B_0=\sup|\cB|\le\frac12+\frac12\|g\|_1$ and $W_{\max}=\sup|W|\le\frac56+\frac54\|g\|_1$. If $\cL\ge2(2B_0+W_{\max}+1)$ and $|\Theta|\le1$, then
+\[
+\sup_{0<|s|<\cL}p(s)\le\cL+\varepsilon_\cL,\qquad\varepsilon_\cL=\sup_{v\ge\cL/2}|W(v)|+\sup|\Theta|\le C_7(1+\cL)\,e^{-\kappa\cL/2},
+\]
+with $C_7$ depending only on $C_0$ and $\kappa$.
+\end{lemma}
+
+\begin{proof}
+Write $\varrho=\lambda+\tau_1+\tau_2$, where $\lambda$ is Lebesgue measure on $[0,\cL]$, $\tau_1=\frac12\delta_0+\frac12g\cdot\one_{[0,\cL]}$, and $\tau_2$ is the reflection of $\tau_1$ under $u\mapsto\cL-u$. Expanding the product and folding $\tau_2$ onto $\tau_1$ by the reflection gives, for $0<s<\cL$,
+\[
+p(s)=(\cL-s)+2\tau_1([s,\cL])+2\tau_1([0,\cL-s])+2c_{11}(s)+k(\cL-s)+k'(\cL+s).
+\]
+Here $c_{11}(s)=\frac12\cdot\frac12g(s)+\frac14\int_0^{\cL-s}g(u)g(u+s)\dd u$ is the pair density within one end, $k(v)=\frac12g(v)+\frac14(g*g)(v)$ is the density of $\tau_1*\tau_1$ (one end paired with the other), and $k'(\cL+s)=\frac14\int_s^\cL g(w)\,g(\cL+s-w)\dd w$. With $\int_0^\infty g=-1/3$ from (R3), the untruncated terms combine to $\cL-s+2\cB(s)+W(\cL-s)$. Three remainders are left: $G_1(\cL)+1/3$, the tail $-\frac12\int_{\cL-s}^\infty g(u)g(u+s)\dd u$, and $k'$. By (R2) they are at most $(C_0/\kappa)e^{-\kappa\cL}$, $(C_0^2/(4\kappa))e^{-\kappa\cL}$ and $(C_0^2\cL/4)e^{-\kappa\cL}$.
+
+For the bound, take first $s\le\cL/2$. Then $2\cB(s)-s\le0$ by (R4), and $v=\cL-s\ge\cL/2$, so $W(v)\le\varepsilon_\cL$. For $s>\cL/2$, $p(s)-\cL\le2B_0-s+W_{\max}+1\le2B_0+W_{\max}+1-\cL/2\le0$. The bounds on $B_0$ and $W_{\max}$ follow from $|g|\le1$, $|G_1|\le\|g\|_1$, $|A|\le\int g^2=1/3$ and $|g*g|\le\|g\|_1$. Finally $|W(v)|\le(C_0/\kappa+C_0/2+C_0^2v/4)e^{-\kappa v}$ by (R2), since $\frac13+G_1(v)=-\int_v^\infty g$.
+\end{proof}
+
+Numerically $B_0=0.50$ and $W_{\max}=0.372$, so $\cL\ge6.8$ suffices. The formula for $p$ agrees with a brute-force discretization of $\varrho$ to $3\times10^{-4}$ at $\cL=4$, $6$ and $9$.
+
+\begin{lemma}[hole]\label{lem:E3}
+Suppose $f\ge\delta$ on the first and last $\ell$ sites and $f\le1-\delta$ everywhere. Then for $1\le d<\ell$
+\[
+\sum_{x=0}^{N-1-d}\tilde\psi(x)\tilde\psi(x+d)\ge\delta^2\bigl(N-d-4H\Dp\bigr).
+\]
+\end{lemma}
+
+\begin{proof}
+Put $\mathsf m=\min(f,\delta)$. If $f\le\delta$, then $\delta f(1-f)/(1-\delta)\ge f^2$, so $\tilde\psi=f=\mathsf m$. If $\delta\le f\le1-\delta$, then $f(1-f)\ge\delta(1-\delta)$, so $\tilde\psi\ge\delta=\mathsf m$. Hence $\tilde\psi\ge\mathsf m\ge0$, with $\mathsf m=\delta$ on the plateaus. For $\ell\le x<N-\ell$ the window of $x$ lies inside $[c,\bar c]$ and contains no atom. By convexity, $(\delta-f(x))_+\le\ell^{-1}\int_{\text{window}}(\delta-\delta\varphi((y-c)/H))_+\dd y$. Each $y$ lies in at most $\ell$ windows, so
+\[
+\sum_x\bigl(\delta-\mathsf m(x)\bigr)\le\delta H\int_0^\cL\bigl(1-\varphi(u)\bigr)_+\dd u\le2\,\delta H\Dp,
+\]
+using $(1-\varphi(u))_+\le(-\frac12g(u))_++(-\frac12g(\cL-u))_+$. For values in $[0,\delta]$, $\mathsf m(x)\mathsf m(y)\ge\delta^2-\delta(\delta-\mathsf m(x))-\delta(\delta-\mathsf m(y))$. Summing over the $N-d$ pairs at lag $d$ gives at least $\delta^2(N-d)-2\delta\cdot2\delta H\Dp$.
+\end{proof}
+
+\begin{lemma}[large lags]\label{lem:E4}
+For $N-2\ell<d\le N-1$, $\sum_xf(x)f(x+d)\le m_a^2/\ell+4\delta m_a+8\delta$.
+\end{lemma}
+
+\begin{proof}
+Write $f=\alpha+\psi_s$, where $\alpha$ is the two plateaus $m_a/\ell$ and $\psi_s$ is the averaged density, with $\psi_s\le(e-1)\delta<2\delta$ by (R1). Fewer than $2\ell$ values of $x$ contribute. Plateau--plateau pairs need $x<\ell$ and $x+d\ge N-\ell$, so there are at most $\ell$ of them, giving at most $m_a^2/\ell$. Plateau--density pairs give at most $2\ell\cdot(m_a/\ell)\cdot2\delta=4\delta m_a$, and density--density pairs at most $2\ell\cdot4\delta^2\le8\delta$, since $\delta\ell\le1$.
+\end{proof}
+
+\subsection*{Proof of the lower bound}
+Fix $N\ge N_0$, large enough for the elementary properties of the construction and for $\cL\ge2(2B_0+W_{\max}+1)$ with $|\Theta|\le1$. The point $(f,\Gamma)$ is then feasible for \eqref{eq:sdp}, and $\sum f$ gives part (a) of Theorem~\ref{thm:h2}.
+
+\emph{Step 1: conditions (i)--(iii).} Lemma~\ref{lem:hole} applies, since $0\le f\le1$, $|\tilde\psi|\le f$, $(1-\delta)\tilde\psi^2\le\delta(f-f^2)$ and $1\le\ell\le1/\delta$. So (i)--(iii) hold, and by \eqref{eq:diffsum} the difference sums are
+\[
+P(d)=\sum_xf(x)f(x+d)-\Bigl(1-\frac d\ell\Bigr)_+\sum_x\tilde\psi(x)\tilde\psi(x+d).
+\]
+
+\emph{Step 2: lags $1\le d\le N-2\ell$.} The measure $\rho$ is $\delta H$ times the image of $\varrho$ under $u\mapsto c+Hu$, so $\mu_{\mathrm{ac}}$ has density $\delta^2H\,p(t/H)$. The interval $(d-\ell,d+\ell)$ stays inside $(-(N-\ell),N-\ell)$, where Lemma~\ref{lem:E2} bounds that density by $\delta^2H(\cL+\varepsilon_\cL)$. Lemma~\ref{lem:E1} then gives
+\[
+\sum_xf(x)f(x+d)\le\frac{2m_a^2}\ell\Bigl(1-\frac d\ell\Bigr)_++\delta^2H(\cL+\varepsilon_\cL)\Bigl(1+\frac2\ell\Bigr).
+\]
+The last factor collects the main term and $|E(d)|\le\ell^{-2}\cdot2\ell\cdot\delta^2H(\cL+\varepsilon_\cL)$. Note $H\cL=N-\ell$, and by the choice of $H$, $2m_a^2/\ell=\delta^2H^2/(2\ell)=\delta^2(N-\ell-4H\Dp)$.
+\begin{itemize}[leftmargin=*]
+\item For $\ell\le d\le N-2\ell$ there is no hole and no triangle, so $P(d)\le\delta^2(N-\ell+H\varepsilon_\cL)(1+2/\ell)$.
+\item For $1\le d<\ell$, Lemma~\ref{lem:E3} gives a hole of at least $(1-d/\ell)\delta^2(N-\ell-4H\Dp)$, which cancels the triangle. The same bound follows.
+\end{itemize}
+It remains to check $\delta^2(N-\ell+H\varepsilon_\cL)(1+2/\ell)\le1$, that is, $(N-\ell)(1+2/\ell)+H\varepsilon_\cL(1+2/\ell)\le N+2\sqrt N$. The first term equals $N-\ell+2N/\ell-2$. Since $2N/\ell-\ell$ decreases in $\ell$ and $\ell>\sqrt N-1/\sqrt N$, it is at most $N+\sqrt N-1$ for $N\ge16$. The second term is below $\sqrt N+1$ for $N\ge N_0$, because $H\le\sqrt{2\ell N}$ and $\varepsilon_\cL$ decays like $e^{-\kappa N^{1/4}/4}$.
+
+\emph{Step 3: lags $N-2\ell<d\le N-1$.} Here $d\ge\ell$, so there is no hole. In Lemma~\ref{lem:E4}, $m_a^2/\ell=\frac12\delta^2(N-\ell-4H\Dp)\le\frac12$ and $4\delta m_a=2\delta^2H\le3N^{-1/4}$. So $P(d)\le\frac12+3N^{-1/4}+8N^{-1/2}<1$ for $N\ge5000$.
+
+\emph{Step 4: the count.} $\sum f=\delta(N-\ell)+\delta H(1+G_1(\cL))$, and $1+G_1(\cL)=\frac23-\int_\cL^\infty g\ge\frac23-(C_0/\kappa)e^{-\kappa\cL}$. From the parameter ranges, $\delta(N-\ell)\ge\sqrt N-2$, since $\delta N\ge\sqrt N-1$ and $\delta\ell\le1$;
+\[
+\delta H\ge\sqrt{2\cdot\delta\ell\cdot\delta(N-\ell)}-4\Dp\,\delta\ell\ge\sqrt{2(1-\delta)(\sqrt N-2)}-4\Dp\ge\sqrt2\,N^{1/4}-3\sqrt2\,N^{-1/4}-4\Dp,
+\]
+using $(1-\delta)(1-2N^{-1/2})\ge1-3N^{-1/2}$ and $\sqrt{1-y}\ge1-y$; and $\delta H\le\sqrt{2\cdot\delta\ell\cdot\delta N}\le\sqrt2\,N^{1/4}$. Therefore
+\begin{align*}
+\sum_xf(x)&\ge\sqrt N-2+\tfrac23\bigl(\sqrt2N^{1/4}-3\sqrt2N^{-1/4}-4\Dp\bigr)-\sqrt2N^{1/4}\tfrac{C_0}\kappa e^{-\kappa\cL}\\
+&=\sqrt N+\tfrac{2\sqrt2}3N^{1/4}-2-\tfrac83\Dp-2\sqrt2N^{-1/4}-\varepsilon(N).
+\end{align*}
+Since $\cL\ge N^{1/4}/2$, $\varepsilon(N)\le\sqrt2(C_0/\kappa)N^{1/4}e^{-\kappa N^{1/4}/2}$. As $(f,\Gamma)$ is feasible, $\hh_2(N)\ge\sum f$. \qed
+
+Of the constant $2$, about $1.5$ pays for the crude lattice factor $1+2/\ell$ and the slack in $\delta$, and about $\frac12$ is the window itself, since the bulk spans $N-\ell$ sites. The term $\frac83\Dp\approx0.61$ pays for lowering $H$ so that the hole, at most $\min(f,\delta)$ per site, still covers the atoms.
+
+\subsection*{Proof of the upper bound}
+Proposition~\ref{prop:h2upper} bounds $\hh_2$ through each certificate, but any fixed certificate has $\gamma>2\sqrt2/3$, so it gives only the $\limsup$. Letting the resolution grow slowly with $N$ gives $O(1)$. Let $(f,\Gamma)$ be feasible and $\hat\kappa=\sum f$. For $m\ge2$ take the certificate of Proposition~\ref{prop:discrete}. It has one kernel, depth $L_m=\max(2,\lceil(2/\kappa)\log m\rceil)$, $a\le4/3$ and $a\cdot b\le8/9+C(\log m)/m^2$. Also $b\ge8/(9a)\ge2/3$ by Theorem~\ref{thm:lower}, and $b\le1$ for $m\ge m_0$ by \eqref{eq:B2}. Proposition~\ref{prop:h2upper} gives $\hat\kappa^2\le(N-1+bH)(1+(\hat\kappa-1)a/H)$ for every $H=mh$ with $N\ge2L_mH$, together with $\hat\kappa\le\sqrt{2N}+1$. The proof of Corollary~\ref{cor:C2} uses nothing else. It yields, with $\gamma=\sqrt{ab}$ and $N_1=N+bm$,
+\[
+\hat\kappa\le\sqrt{N_1}+\gamma N_1^{1/4}+\frac{\gamma^2}2+\frac{\gamma^3}{8N_1^{1/4}},
+\]
+provided $N\ge2L_mH$ for its choice $H<\sqrt{N\hat\kappa a/b}+m$. Since $a/b\le2$, that $H$ is below $2N^{3/4}+m$. Choose $m=\lceil N^{1/8}(\log N)^{1/2}\rceil$. Then $L_m=O(\log N)$, so $N\ge2L_m(2N^{3/4}+m)$ for $N\ge N_0'$. Since $\sqrt{8/9+y}\le2\sqrt2/3+3y/(4\sqrt2)$,
+\[
+\gamma\le\frac{2\sqrt2}3+\frac{3C}{4\sqrt2}\cdot\frac{\log m}{m^2},\qquad\frac{\log m}{m^2}\le\Bigl(\frac18+o(1)\Bigr)N^{-1/4}.
+\]
+So $\gamma N_1^{1/4}\le\frac{2\sqrt2}3N^{1/4}+\frac{3C}{32\sqrt2}+o(1)$. Also $\sqrt{N_1}\le\sqrt N+bm/(2\sqrt N)=\sqrt N+o(1)$, and $\gamma^2/2\le4/9+o(1)$. This is part (b). \qed
+
+\subsection*{Distinct sums and Sherali--Adams}
+The same point satisfies the constraints of $\hh_2^+$, which gives part (c). The proof rests on one symmetry: $f$ is its own reflection, which turns every sum into a difference.
+
+\begin{lemma}[reflection]\label{lem:E5}
+$f(N-1-x)=f(x)$ for every $x$. Consequently, for $0\le s\le2N-2$,
+\[
+(f*f)(s)=\sum_xf(x)f(s-x)=\sum_xf(x)f(x+d),\qquad d=|N-1-s|.
+\]
+\end{lemma}
+
+\begin{proof}
+$\rho$ is invariant under $y\mapsto N-1-y$, because $\varphi(\cL-u)=\varphi(u)$ and the atoms at $c$ and $\bar c=N-1-c$ have equal mass. The reflection maps the window of $x$ onto the window of $x'=N-1-x$, except possibly at its endpoints $x'\pm\ell/2$. An atom sits at such an endpoint only if $x'\in\{-\frac12,\ell-\frac12,N-\ell-\frac12,N-\frac12\}$, which never happens for an integer $x'$. So $f(x')=f(x)$, and then $f(s-x)=f(x+N-1-s)$.
+\end{proof}
+
+Every sum constraint is therefore half a difference sum at lag $d=|N-1-s|$, plus a diagonal term. The central sum $s\approx N-1$ corresponds to lag $0$, where the two atoms pair with each other.
+
+\begin{lemma}[sums and Sherali--Adams]\label{lem:E6}
+For $N\ge\max(N_0,10^4)$ the point $(f,\Gamma)$ satisfies the Sherali--Adams inequalities and, for every $s$,
+\[
+\sum_{x<y,\ x+y=s}\Gamma(x,y)+[s\text{ even}]\,f(s/2)\le1-2\delta^2H\Dp+2\delta<1.
+\]
+\end{lemma}
+
+\begin{proof}
+\emph{Sherali--Adams.} For $x\ne y$, $\Gamma(x,y)=f(x)f(y)-(1-|x-y|/\ell)_+\tilde\psi(x)\tilde\psi(y)$ lies in $[0,f(x)f(y)]$, because $0\le\tilde\psi\le f$. Hence $\Gamma(x,y)\le f(x)$, and $\Gamma(x,y)\ge0>f(x)+f(y)-1$ because $f<\frac12$. On the diagonal, $\Gamma(x,x)=f(x)$ satisfies both.
+
+\emph{Sums.} Off the diagonal $\Gamma(x,y)\le f(x)f(y)$, so the left side is at most $\frac12(f*f)(s)+[s\text{ even}]f(s/2)$. Let $d=|N-1-s|$.
+\begin{itemize}[leftmargin=*]
+\item \emph{Case $d\le N-1-2\ell$.} Then $s/2$ lies at least $\ell$ from both ends, off the plateaus, where $f\le(e-1)\delta<2\delta$. Lemma~\ref{lem:E1} and Step~2 hold verbatim for $d=0$ as well. By Lemma~\ref{lem:E5}, $(f*f)(s)\le(2m_a^2/\ell)(1-d/\ell)_++\delta^2(N-\ell+H\varepsilon_\cL)(1+2/\ell)\le\delta^2(N-\ell-4H\Dp)+1$, using $2m_a^2/\ell=\delta^2(N-\ell-4H\Dp)$ and the bound $\le1$ from Step~2. Since $\delta^2(N-\ell)\le1$, half of this is at most $1-2\delta^2H\Dp$; adding $f(s/2)<2\delta$ gives the claim.
+\item \emph{Case $d>N-1-2\ell$,} that is, $s<2\ell$ or $s>2N-2-2\ell$. By Lemma~\ref{lem:E5} take $s<2\ell$. Only $x\in[0,s]$ contribute, $f\le m_a/\ell+2\delta$ everywhere, and at most $\ell$ values of $x$ put both $x$ and $s-x$ on the plateau. So $(f*f)(s)\le m_a^2/\ell+8\delta m_a+12\delta$, and with $m_a^2/\ell\le\frac12$, $4\delta m_a=2\delta^2H\le3N^{-1/4}$ and $m_a/\ell\le N^{-1/4}$ the left side is at most $\frac14+4N^{-1/4}+8N^{-1/2}<1$ for $N\ge10^4$.
+\end{itemize}
+The margin $2\delta^2H\Dp-2\delta=2\delta(\delta H\Dp-1)$ is positive once $\delta H>1/\Dp\approx4.4$, which holds for $N\ge10^4$.
+\end{proof}
+
+The largest left side is $0.915$, $0.957$, $0.978$ and $0.988$ at $N=10^4$, $10^5$, $10^6$ and $10^7$, always at the central sum $s=N-2$, against the proved bounds $0.961$, $0.972$, $0.982$ and $0.989$. The margin times $N^{1/4}$ falls toward $2\sqrt2\,\Dp=0.645$, the leading term of the proved margin $2\delta^2H\Dp$. So the central sums are tight up to exactly what lowering $H$ buys.
+
+\subsection*{Numerical confirmation}
+With exactly the parameters of the proof, the construction is feasible at $N=10^4$ to $10^7$, and every shortfall is below the proved bound (Table~\ref{tab:E1}). Condition (iv) was evaluated at every lag by fast Fourier transform in double precision; the renewal density was tabulated at step $5\times10^{-5}$ and checked against $\int g=-1/3$, $\int g^2=1/3$ and $A(s)=e^s-2s-2/3$. At $N=10^4$, $10^5$ and $10^6$ the bounds of Lemmas~\ref{lem:E1}--\ref{lem:E4} and the balance $2m_a^2/\ell=\delta^2(N-\ell-4H\Dp)$ were checked directly. For $N\ge10^5$ the largest $P(d)$ equals the flat value $\delta^2(N-\ell)$ to seven digits, so the factor $1+2/\ell$ is proof slack. With $\Gamma$ formed explicitly at $N=3000$, the moment matrix has smallest eigenvalue $2.0\times10^{-4}$, $\operatorname{diag}(\Gamma)=f$ to $3\times10^{-17}$, and the largest difference sum is $0.947$.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}rllllllll@{}}
+\toprule
+$N$ & $\delta\sqrt N$ & $\ell$ & $H/N^{3/4}$ & $\cL$ & $\max_dP(d)$ & $\sum f$ & shortfall & proved bound\\
+\midrule
+$10^4$ & 0.990148 & 100 & 1.31881 & 7.51 & 0.970589 & 106.7301 & 2.698 & 2.891\\
+$10^5$ & 0.996853 & 317 & 1.36318 & 13.00 & 0.990565 & 330.3431 & 2.650 & 2.768\\
+$10^6$ & 0.999001 & 1000 & 1.38494 & 22.81 & 0.997006 & 1027.1704 & 2.644 & 2.698\\
+$10^7$ & 0.999684 & 3163 & 1.39801 & 40.21 & 0.999052 & 3212.6723 & 2.623 & 2.659\\
+\bottomrule
+\end{tabular}
+\caption{The construction of Appendix~\ref{app:E} with exactly the parameters of the proof. The shortfall is $\sqrt N+(2\sqrt2/3)N^{1/4}-\sum f$; the proved bound is $2+\frac83\Dp+2\sqrt2N^{-1/4}$, the exponential term being below $10^{-5}$ at these sizes.}\label{tab:E1}
+\end{table}
+
+\begin{thebibliography}{99}
+
+\bibitem{AW-note}
+J.~Akwei and A.~Williams, \emph{An effective four-unit bracket for noncyclic Sidon pair relaxations}, Zenodo, version~3, 6 November 2026, \href{https://doi.org/10.5281/zenodo.24015162}{doi:10.5281/zenodo.24015162}.
+
+\bibitem{AW-WT}
+J.~Akwei and A.~Williams, \emph{The sharp WT-triple bound: stability and witness width}, version~05, Zenodo, 17 November 2026, \href{https://doi.org/10.5281/zenodo.24326518}{doi:10.5281/zenodo.24326518}.
+
+\bibitem{Akwei-V6}
+J.~Akwei, \emph{A data science analysis of Erd\H{o}s Problem 30}, Version~6, dated 21 October 2026, posted 26 October 2026, \url{https://github.com/johnakwei/Science}.
+
+\bibitem{Akwei-Z1}
+J.~Akwei, \emph{Symmetric certificates for the Sidon set bound $h(N)\le N^{1/2}+0.9428095\,N^{1/4}+O(1)$ (Erd\H{o}s problem~30)}, Zenodo, 11 November 2026, \href{https://doi.org/10.5281/zenodo.24138215}{doi:10.5281/zenodo.24138215}.
+
+\bibitem{Akwei-Z2}
+J.~Akwei, \emph{Two-kernel smoothing certificates for Sidon sets, re: Carter--O'Bryant--Tao WT}, Zenodo, 12 November 2026, \url{https://zenodo.org/records/24163953}.
+
+\bibitem{BFR}
+J.~Balogh, Z.~F\"uredi and S.~Roy, An upper bound on the size of Sidon sets, \emph{Amer. Math. Monthly} \textbf{130} (2023), no.~5, 437--445. arXiv:2103.15850.
+
+\bibitem{Bloom}
+T.~F.~Bloom, Erd\H{o}s Problems, Problem \#30, \url{https://www.erdosproblems.com/30}.
+
+\bibitem{Bose}
+R.~C.~Bose, An affine analogue of Singer's theorem, \emph{J. Indian Math. Soc. (N.S.)} \textbf{6} (1942), 1--15.
+
+\bibitem{Canli}
+A.~Canli (Quantavane), exact replay of Varlamov's certificate, \url{https://github.com/arhancanli/quantavane-replays/tree/main/c5a}, November 2026.
+
+\bibitem{CHO}
+D.~Carter, Z.~Hunter and K.~O'Bryant, On the diameter of finite Sidon sets, \emph{Acta Math. Hungar.} \textbf{175} (2025), no.~1, 108--126. arXiv:2310.20032.
+
+\bibitem{COT}
+D.~Carter, K.~O'Bryant and T.~Tao, On the diameter and distribution of Sidon sets, arXiv:2610.36207 (26 October 2026).
+
+\bibitem{Chen}
+H.~Chen, \emph{An explicit second-order bound for Sidon sets and the limit of the fixed-kernel energy method}, version~3, Zenodo, 10 October 2026, \href{https://doi.org/10.5281/zenodo.23273526}{doi:10.5281/zenodo.23273526}.
+
+\bibitem{Cilleruelo}
+J.~Cilleruelo, Gaps in dense Sidon sets, \emph{Integers} \textbf{0} (2000), \#A11.
+
+\bibitem{CVXPY}
+S.~Diamond and S.~Boyd, CVXPY: a Python-embedded modeling language for convex optimization, \emph{J. Mach. Learn. Res.} \textbf{17} (2016), no.~83, 1--5.
+
+\bibitem{ET}
+P.~Erd\H{o}s and P.~Tur\'an, On a problem of Sidon in additive number theory, and on some related problems, \emph{J. London Math. Soc.} \textbf{16} (1941), no.~4, 212--215.
+
+\bibitem{Feller}
+W.~Feller, \emph{An Introduction to Probability Theory and Its Applications}, Vol.~II, 2nd ed., Wiley, New York, 1971.
+
+\bibitem{Clarabel}
+P.~J.~Goulart and Y.~Chen, Clarabel: an interior-point solver for conic programs with quadratic objectives, arXiv:2405.12762 (2024).
+
+\bibitem{GO}
+A.~Gupta and K.~O'Bryant, Optimal diameters of high multiplicity $g$-Golomb rulers, arXiv:2605.14229 (2026).
+
+\bibitem{GvD}
+A.~Gupta and J.~van Doorn, personal communication, November 2026.
+
+\bibitem{HZ}
+J.~Hou and H.~Zhao, An improved upper bound for finite Sidon sets via vector-valued smoothing, arXiv:2607.01169v3 (4 September 2026); version~1 titled ``Vector-valued smoothing for finite Sidon sets''. Equation and theorem numbers refer to version~3.
+
+\bibitem{Lasserre}
+J.~B.~Lasserre, Global optimization with polynomials and the problem of moments, \emph{SIAM J. Optim.} \textbf{11} (2001), no.~3, 796--817.
+
+\bibitem{Lin}
+B.~Lindstr\"om, An inequality for $B_2$-sequences, \emph{J. Combin. Theory} \textbf{6} (1969), no.~2, 211--212.
+
+\bibitem{OB-survey}
+K.~O'Bryant, A complete annotated bibliography of work related to Sidon sequences, \emph{Electron. J. Combin.} (2004), Dynamic Survey DS11.
+
+\bibitem{OB22}
+K.~O'Bryant, On the size of finite Sidon sets, \emph{Ukrainian Math. J.} \textbf{76} (2025), 1352--1368. arXiv:2207.07800.
+
+\bibitem{SCS}
+B.~O'Donoghue, E.~Chu, N.~Parikh and S.~Boyd, Conic optimization via operator splitting and homogeneous self-dual embedding, \emph{J. Optim. Theory Appl.} \textbf{169} (2016), no.~3, 1042--1068.
+
+\bibitem{Ruzsa}
+I.~Z.~Ruzsa, Solving a linear equation in a set of integers I, \emph{Acta Arith.} \textbf{65} (1993), 259--282.
+
+\bibitem{SA}
+H.~D.~Sherali and W.~P.~Adams, A hierarchy of relaxations between the continuous and convex hull representations for zero-one programming problems, \emph{SIAM J. Discrete Math.} \textbf{3} (1990), no.~3, 411--430.
+
+\bibitem{Singer}
+J.~Singer, A theorem in finite projective geometry and some applications to number theory, \emph{Trans. Amer. Math. Soc.} \textbf{43} (1938), no.~3, 377--385.
+
+\bibitem{Stone1}
+C.~J.~Stone, On characteristic functions and renewal theory, \emph{Trans. Amer. Math. Soc.} \textbf{120} (1965), no.~2, 327--342.
+
+\bibitem{Stone2}
+C.~J.~Stone, On moment generating functions and renewal theory, \emph{Ann. Math. Statist.} \textbf{36} (1965), 1298--1301.
+
+\bibitem{TS}
+S.~Torquato and F.~H.~Stillinger, Local density fluctuations, hyperuniformity, and order metrics, \emph{Phys. Rev. E} \textbf{68} (2003), 041113.
+
+\bibitem{Varlamov}
+A.~Varlamov, certificate for the constant of problem 5a, pull request \#335 to \url{https://github.com/teorth/optimizationproblems}, opened 5 November 2026, merged 22 November 2026.
+
+\bibitem{MathIS21}
+A.~Williams, \emph{MathIS Sidon Frontier: R9, R16 and exact two-sided certificates}, v1.2.0, Zenodo, 21 October 2026, \href{https://doi.org/10.5281/zenodo.23548458}{doi:10.5281/zenodo.23548458}.
+
+\bibitem{MathIS23}
+A.~Williams, \emph{MathIS Sidon Frontier: exact symmetric and two-sided certificates}, v1.5.0, Zenodo, 23 October 2026, \href{https://doi.org/10.5281/zenodo.23600836}{doi:10.5281/zenodo.23600836}.
+
+\bibitem{Williams-LM}
+A.~Williams, \emph{The sharp asymptotic diameter of linear-multiplicity rulers}, version~2, Zenodo, 19 November 2026, \href{https://doi.org/10.5281/zenodo.24363243}{doi:10.5281/zenodo.24363243}.
+
+\bibitem{Williams-LMexact}
+A.~Williams, \emph{Closing the gaps with the AW schedules: the exact minimum diameter of linear-multiplicity rulers}, version~1, Zenodo, 19 November 2026, \href{https://doi.org/10.5281/zenodo.24362078}{doi:10.5281/zenodo.24362078}.
+
+\bibitem{Williams-pair}
+A.~M.~Williams, \emph{Effective sharpness of a pair-moment relaxation for Sidon sets}, preprint v1.6.0, Zenodo, 23 October 2026, \href{https://doi.org/10.5281/zenodo.23607543}{doi:10.5281/zenodo.23607543}.
+
+\end{thebibliography}
+
+
+\end{document}
