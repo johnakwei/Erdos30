@@ -4,6 +4,15 @@ The Erdos Problem 30 research program of John Akwei, Senior Data Scientist
 ## Executive Summary & Selection Criteria  
 Across September–November 2026, the Erdős Problem 30 research programme investigated the classic conjecture h(N) = √N + Oε(Nε) from every major analytical, computational, and formal angle—moving from classical algebraic constructions (Singer, Bose, Ruzsa) to proving the exact fixed-kernel smoothing ceiling γ* = (2√2)/3 ≈ 0.94280904, establishing moment-hierarchy barriers through two, three, and four points (ĥ2, ĥ2+, ĥ3, ĥ4), discovering a Characteristic-2 Bose interval record beating Singer at q = 212, auditing cyclic Bose rigidity across 15.195 billion perturbations, executing brute-force-verified patched Fejér-ban UNSAT proofs, submitting three new OEIS sequences, and constructing a Lean 4 formalization blueprint.  
 
+#### Online Publications  
+1) An effective four-unit bracket for noncyclic Sidon pair relaxations (with Ariel Williams): https://zenodo.org/records/24015162
+2) Certificates for V6 Theorem 5.4 (h(N) ≤ √N + 0.9428095·N^(1/4) + O(1)): https://doi.org/10.5281/zenodo.24138215
+3) Two-kernel smoothing certificates for Sidon sets, re: Carter–O'Bryant–Tao WT: https://zenodo.org/records/24163953
+4) The sharp WT-triple bound: stability and witness width (with Ariel Williams): https://zenodo.org/records/24326518
+5) The threshold g₀(b) for g-Golomb rulers via padded LM rulers: https://zenodo.org/records/24369830
+6) Contributor: a(n) is the minimum diameter of a n-element set of integers: https://oeis.org/A392517
+7) Theorem 6.8 (Erdős Problem 30): DOI: 10.5281/zenodo.24587509 https://zenodo.org/records/24587509
+
 #### From several hundred working files, logs, and intermediate scripts in Erdos30\, this dossier identifies the twenty most significant documents, organized into six thematic pillars:  
 •  Pillar I (Docs #1–#4): Flagship Monographs, arXiv Limit Paper, Publication Review & Living Technical Log.  
 •  Pillar II (Docs #5–#8): Two-Point, Three-Point, Symmetric-Limit & WT-Triple Barrier Proofs.  
