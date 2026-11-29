@@ -32,12 +32,13 @@ Erdos30_TrackA_BulkDesign_Companion.tex
 Fejér_searches_420_480_README.md  
 limit_vector_smoothing.tex  
 OEIS_submissions.md  
+PRESUBMISSION_CHECKS_27nov.md  
 prove_fejer_patched_mt.c  
 README_genuine_atoms_N5000.md  
 README_low_theta_27nov.md  
 README_step27_four_point.md  
 THEOREM_A_PROOF_v01.md  
+V6 § An almost-all lower bound for h(N).md
 verify_theorem611_mpfr_onset.c  
 verify_theorem15_8_refereed.c  
 WeakDuality.lean  
-PRESUBMISSION_CHECKS_27nov.md  
