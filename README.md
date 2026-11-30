@@ -2,7 +2,7 @@
 The Erdos Problem 30 research program of John Akwei, Senior Data Scientist
 
 ## Executive Summary & Selection Criteria  
-Across September–November 2026, the Erdős Problem 30 research programme investigated the classic conjecture h(N) = √N + Oε(Nε) from every major analytical, computational, and formal angle—moving from classical algebraic constructions (Singer, Bose, Ruzsa) to proving the exact fixed-kernel smoothing ceiling γ* = (2√2)/3 ≈ 0.94280904, establishing moment-hierarchy barriers through two, three, and four points (ĥ2, ĥ2+, ĥ3, ĥ4), reproducing a Characteristic-2 Bose interval value (19.87 at q = 2¹²) that equals the Rokicki–Dogon affine record and beats Singer at that size, auditing cyclic Bose rigidity across 15.195 billion perturbations, executing brute-force-verified patched Fejér-ban UNSAT proofs, submitting three new OEIS sequences, and constructing a Lean 4 formalization blueprint.  
+Across September–November 2026, the Erdős Problem 30 research programme investigated the classic conjecture h(N) = √N + Oε(Nε) from every major analytical, computational, and formal angle—moving from classical algebraic constructions (Singer, Bose, Ruzsa) to proving the exact fixed-kernel smoothing ceiling γ* = (2√2)/3 ≈ 0.94280904, establishing moment-hierarchy barriers through two, three, and four points (ĥ2, ĥ2+, ĥ3, ĥ4), reproducing a Characteristic-2 Bose interval value (19.87 at q = 2¹²) that equals the Rokicki–Dogon affine record and beats Singer at that size, auditing cyclic Bose rigidity across 15.195 billion perturbations, finding and retracting a soundness bug in the Fejér-ban UNSAT runs at N = 420 and 447; a patched rerun is pending independent replication, submitting three new OEIS sequences, and constructing a Lean 4 formalization blueprint.  
 
 #### Online Publications  
 1) An effective four-unit bracket for noncyclic Sidon pair relaxations (with Ariel Williams): https://zenodo.org/records/24015162
@@ -18,7 +18,7 @@ Across September–November 2026, the Erdős Problem 30 research programme inves
 •  Pillar I (Docs #1–#4): Flagship Monographs, arXiv Limit Paper, Publication Review & Living Technical Log.  
 •  Pillar II (Docs #5–#8): Two-Point, Three-Point, Symmetric-Limit & WT-Triple Barrier Proofs.  
 •  Pillar III (Docs #9–#12): The Four-Point Moment Barrier (Track B Theorem 6.11, Track A Zero-Gap Overlap & MPFR-128 / Dense Certifiers).  
-•  Pillar IV (Docs #13–#15): Independent Audit Integrity, Soundness Retraction & Patched Exact Fejér-Ban UNSAT Proofs.  
+•  Pillar IV (Docs #13–#15): Independent Audit Integrity, Soundness Retraction & Patched Fejér-Ban Solver (N = 420/447 UNSAT claims retracted, rerun unreplicated).  
 •  Pillar V (Docs #16–#18): Algebraic Constructions, Step-27 Analytic Closure & Original OEIS Contributions.  
 •  Pillar VI (Docs #19–#20): Lean 4 Formalization Blueprint & arXiv Pre-Submission Verification.  
 
