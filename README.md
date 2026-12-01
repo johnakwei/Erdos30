@@ -34,7 +34,7 @@ Across September–November 2026, the Erdős Problem 30 research programme inves
 3) Two-kernel smoothing certificates for Sidon sets, re: Carter–O'Bryant–Tao WT: https://zenodo.org/records/24163953
 4) The sharp WT-triple bound: stability and witness width (with Ariel Williams): https://zenodo.org/records/24326518
 5) The threshold g₀(b) for g-Golomb rulers via padded LM rulers: https://zenodo.org/records/24369830
-7) Theorem 6.8 (Erdős Problem 30): DOI: 10.5281/zenodo.24587509 https://zenodo.org/records/24587509
+7) Theorem 6.8 (Erdős Problem 30): DOI: 10.5281/zenodo.24587509: https://zenodo.org/records/24587509
 8) Contributor: a(n) is the minimum diameter of a n-element set of integers: https://oeis.org/A392517
 9) a(n) is the least g such that a g-Golomb ruler with g+n marks can have diameter g+2n-2: https://oeis.org/A400044
 10) Subsets in which every positive difference d occurs at most d-1 times: https://oeis.org/A400045
